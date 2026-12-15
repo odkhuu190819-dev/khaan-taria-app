@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Тооллого</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Sofia+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f3eeea);--mut:light-dark(#5d5753,#b5aca6);--line:light-dark(#e4dfdb,#33292a);--card:light-dark(#f6f3f1,#1d1614);--acc:#ff4a1c;--acc2:light-dark(#d93a10,#ff6a42);--ok:light-dark(#11743f,#4cd187);--bad:light-dark(#c4210b,#ff7b5c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Sofia Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Sofia Sans Condensed","Sofia Sans",sans-serif;font-weight:800;line-height:1.05;margin:0}
+header{background:var(--acc);color:#120d0b;padding:14px 16px 0}
+header .top{display:flex;align-items:center;gap:12px;max-width:900px;margin:0 auto}
+header h1{font-size:34px;flex:1}
+header .who{font-size:14px;text-align:right}
+#sessbar{max-width:900px;margin:6px auto 0;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#sessbar select{font:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:0;background:#fff;color:#111;max-width:100%}
+nav{display:flex;max-width:900px;margin:10px auto 0}
+nav button{flex:1;font:700 16px "Sofia Sans",sans-serif;background:none;border:0;color:#120d0b;padding:12px 4px;border-bottom:4px solid transparent;min-height:48px;cursor:pointer}
+nav button[aria-selected=true]{border-color:#120d0b}
+main{max-width:900px;margin:0 auto;padding:16px}
+[hidden]{display:none!important}
+button,.btn{font:700 17px "Sofia Sans",sans-serif;min-height:48px;padding:10px 16px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button.pri{background:var(--ink);color:var(--bg)}
+button.acc{background:var(--acc);border-color:var(--acc);color:#120d0b}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+textarea{font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.sched td,.sched th{padding:4px}.sched input[type=time]{min-height:44px;padding:6px}.sched input[type=checkbox]{width:24px;height:24px;min-height:0}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);color:var(--ink);font-size:16px;font-weight:400;margin:0}.chk input{width:24px;height:24px;min-height:0;flex:none;margin-top:2px}
+input,select{font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:48px;width:100%}
+label{font-weight:600;font-size:14px;color:var(--mut);display:block;margin:12px 0 4px}
+.cam{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;min-height:150px;border-radius:16px;background:var(--ink);color:var(--bg);font:800 26px "Sofia Sans Condensed",sans-serif;cursor:pointer;border:0;position:relative}
+.cam svg{width:54px;height:54px}
+.cam small{font:600 14px "Sofia Sans",sans-serif;opacity:.75}
+.cam input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 auto}
+.find{display:flex;gap:8px;margin-top:12px}.find input{flex:1}.find button{flex:none}
+.msg{margin:10px 0;padding:10px 12px;border-radius:10px;background:var(--card);font-weight:600}
+.msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
+#item{margin-top:16px;border:3px solid var(--ink);border-radius:16px;padding:16px}
+#item h2{font-size:28px}
+.meta{color:var(--mut);font-size:14px;margin:4px 0 12px;overflow-wrap:anywhere}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.nums div{background:var(--card);border-radius:10px;padding:8px 10px}
+.nums b{display:block;font:800 26px "Sofia Sans Condensed",sans-serif}
+.nums span{font-size:13px;color:var(--mut)}
+.qty{display:flex;gap:8px;align-items:stretch}
+.qty button{flex:none;width:56px;padding:0;font-size:26px}
+.qty input{font:800 32px "Sofia Sans Condensed",sans-serif;text-align:center}
+.act{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
+.who-list{font-size:14px;color:var(--mut);margin-top:8px}
+.pick{list-style:none;padding:0;margin:10px 0}
+.pick li{padding:12px;border-bottom:1px solid var(--line);cursor:pointer}
+.pick li:hover{background:var(--card)}
+.pick small{display:block;color:var(--mut)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
+.kpis div{border-top:4px solid var(--ink);padding-top:6px}
+.kpis b{font:800 30px "Sofia Sans Condensed",sans-serif;display:block}
+.kpis span{font-size:13px;color:var(--mut)}
+.bar{height:14px;background:var(--card);border-radius:7px;overflow:hidden;margin:4px 0 14px}
+.bar i{display:block;height:100%;background:var(--acc)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font-size:13px;color:var(--mut)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.neg{color:var(--bad);font-weight:700}.pos{color:var(--ok);font-weight:700}
+.recent{margin-top:18px}
+.recent h3,.box h3{font-size:16px;margin:0 0 6px}
+.box{border:2px solid var(--line);border-radius:14px;padding:14px;margin-bottom:16px}
+.note{font-size:14px;color:var(--mut)}
+.peeps{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.peeps span{background:var(--card);border-radius:20px;padding:4px 10px;font-size:14px}
+ol.steps{padding-left:20px;margin:6px 0}ol.steps li{margin:4px 0}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}header h1{font-size:28px}}
+button.cam{background:var(--ink);color:var(--bg);border:0;border-radius:16px;font:800 24px "Sofia Sans Condensed",sans-serif;padding:16px}
+@media(prefers-reduced-motion:no-preference){.flash{animation:fl .6s}@keyframes fl{from{background:var(--acc)}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header>
+  <div class="top"><h1>Тооллого</h1><div class="who"><span id="who">Холбогдож байна…</span><br><button id="logout" hidden style="min-height:32px;padding:2px 10px;font-size:13px;border-color:#120d0b;background:transparent;color:#120d0b">Гарах</button></div></div>
+  <div id="sessbar"><span>Тооллого:</span><select id="sess" aria-label="Тооллого сонгох"><option value="">— байхгүй —</option></select><span id="sessinfo"></span></div>
+  <nav role="tablist" id="nav">
+    <button role="tab" id="t-scan" aria-selected="true">Уншуулах</button>
+    <button role="tab" id="t-res" aria-selected="false">Үр дүн</button>
+    <button role="tab" id="t-att" aria-selected="false">Ирц</button>
+    <button role="tab" id="t-adm" aria-selected="false">Удирдлага</button>
+  </nav>
+</header>
+<main>
+<div id="gmsg"></div>
+<section id="p-login" hidden>
+  <h2 class="big" style="font-size:30px;margin:6px 0 4px">Нэвтрэх</h2>
+  <p class="note">Нэрээ сонгоод удирдагчаас авсан PIN кодоо оруулна. Энэ утсан дээр нэг удаа л нэвтэрнэ.</p>
+  <label for="l-emp">Нэр</label><select id="l-emp"></select>
+  <label for="l-pin">PIN код</label><input id="l-pin" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="12">
+  <button class="acc" id="l-go" style="margin-top:12px;width:100%">Нэвтрэх</button>
+  <div id="l-msg"></div>
+  <p class="note" style="margin-top:28px">Эзэмшигч бол:</p>
+  <button id="l-admin" style="width:100%">Удирдагчаар Google-ээр нэвтрэх</button>
+</section>
+
+<section id="p-scan">
+  <button class="cam" id="livebtn" type="button" style="margin-bottom:10px">Камераар скан хийх<small>Баркод руу чиглүүлэхэд автоматаар уншина</small></button>
+  <label class="cam" id="camlbl" style="min-height:90px;font-size:20px;background:var(--card);color:var(--ink)">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 8v8M10 8v8M13 8v8M16 8v8"/></svg>
+    Зураг авч уншуулах
+    <small>Камер нээгдэнэ, баркод руу ойртуулж зураг дарна</small>
+    <input type="file" id="camfile" accept="image/*" capture="environment" aria-label="Баркодын зураг авах">
+  </label>
+  <form class="find" id="findf">
+    <input id="q" inputmode="search" autocomplete="off" placeholder="Баркод, код эсвэл нэрээр хайх" aria-label="Баркод, код эсвэл нэр">
+    <button class="pri" type="submit">Хайх</button>
+  </form>
+  <div id="smsg"></div>
+  <ul class="pick" id="picks"></ul>
+  <div id="item" hidden>
+    <h2 id="i-name"></h2>
+    <div class="meta" id="i-meta"></div>
+    <div class="nums">
+      <div><span>Системд</span><b id="i-sys"></b></div>
+      <div><span>Нийт тоолсон</span><b id="i-tot"></b></div>
+      <div><span>Зөрүү</span><b id="i-diff"></b></div>
+    </div>
+    <label for="i-q">Миний тоолсон тоо</label>
+    <div class="qty"><button type="button" id="i-minus" aria-label="Хасах">−</button><input id="i-q" type="number" inputmode="decimal" step="any" min="0"><button type="button" id="i-plus" aria-label="Нэмэх">+</button></div>
+    <div class="act"><button class="acc" id="i-save">Хадгалах</button><button id="i-add">Дээр нь нэмэх</button></div>
+    <div class="who-list" id="i-who"></div>
+  </div>
+  <div class="recent"><h3>Миний сүүлд тоолсон</h3><table class="stack"><thead><tr><th>Бараа</th><th>Тоо</th><th>Цаг</th></tr></thead><tbody id="recent"></tbody></table></div>
+</section>
+
+<section id="p-res" hidden>
+  <div class="kpis" id="kpis"></div>
+  <div class="bar"><i id="prog" style="width:0%"></i></div>
+  <div class="peeps" id="peeps"></div>
+  <div class="row">
+    <select id="flt" aria-label="Шүүлтүүр">
+      <option value="diff">Зөрүүтэй бараа</option>
+      <option value="counted">Тоологдсон бүх бараа</option>
+      <option value="todo">Тоологдоогүй (системд үлдэгдэлтэй)</option>
+      <option value="unk">Бүртгэлгүй баркод</option>
+    </select>
+    <input id="rq" placeholder="Нэр, баркодоор шүүх" aria-label="Шүүх">
+  </div>
+  <div class="scroll"><table class="stack" style="margin-top:10px"><thead><tr><th>Бараа</th><th>Систем</th><th>Тоолсон</th><th>Зөрүү</th><th>Зөрүү дүн ₮</th></tr></thead><tbody id="rows"></tbody></table></div>
+  <p class="note" id="rnote"></p>
+  <div class="row" style="margin-top:10px"><button id="copy">Хүснэгтийг хуулах</button></div>
+</section>
+
+<section id="p-att" hidden>
+  <div id="a-staff">
+    <div class="box" id="a-pickbox">
+      <h3>Та хэн бэ?</h3>
+      <p class="note">Нэрээ нэг удаа сонгоно. Энэ утсанд хадгалагдана.</p>
+      <select id="a-emp" aria-label="Ажилтан сонгох"></select>
+    </div>
+    <div id="a-me" hidden>
+      <h2 class="big" id="a-name" style="font-size:30px"></h2>
+      <p class="note" id="a-today"></p>
+      <div class="act" style="margin:12px 0">
+        <button class="acc" id="a-in">Ирлээ</button>
+        <button class="pri" id="a-out">Явлаа</button>
+      </div>
+      <div class="box" id="a-flow" hidden>
+        <h3 id="a-step"></h3>
+        <button class="cam" id="a-live" type="button" style="min-height:110px;margin-bottom:8px">Камераар QR уншуулах</button>
+        <label class="cam" id="a-camlbl" style="min-height:90px">
+          <span id="a-camtxt"></span>
+          <small id="a-camsub"></small>
+          <input type="file" id="a-file" accept="image/*">
+        </label>
+        <img id="a-prev" alt="Таны зураг" hidden style="width:120px;border-radius:12px;margin-top:10px">
+        <div id="a-msg"></div>
+        <button id="a-cancel" style="margin-top:8px">Болих</button>
+      </div>
+      <div id="a-lists"></div>
+      <button id="a-switch" style="margin-top:14px">Өөр ажилтан болох</button>
+    </div>
+  </div>
+  <div id="a-admin" hidden>
+    <h2 class="big" style="font-size:28px;margin:22px 0 10px">Ирцийн удирдлага</h2>
+    <div class="box">
+      <h3>Өдрийн ирц</h3>
+      <div class="row"><input type="date" id="ad-date" aria-label="Огноо"><button id="ad-xls">Сарын ирц Excel</button></div>
+      <div class="scroll"><table class="stack" style="margin-top:10px"><thead><tr><th>Ажилтан</th><th>Ирсэн</th><th>Явсан</th><th>Ажлын жагсаалт</th><th>Оройн чеклист</th></tr></thead><tbody id="ad-rows"></tbody></table></div>
+      <div id="ad-msg"></div>
+    </div>
+    <div class="box">
+      <h3>Ажилтнууд ба чеклист</h3>
+      <select id="ad-emp" aria-label="Ажилтан засах"></select>
+      <label for="ad-name">Нэр</label><input id="ad-name">
+      <label for="ad-pin">PIN код (ажилтан нэвтрэхэд)</label><div class="row"><input id="ad-pin" inputmode="numeric" maxlength="12" placeholder="Жишээ: 482915"><button type="button" id="ad-pingen" style="flex:none">Санамсаргүй</button></div>
+      <label for="ad-role">Албан тушаал / салбар</label><input id="ad-role" placeholder="Жишээ: Кассчин, Супермаркет">
+      <label>Долоо хоногийн ажлын цаг</label>
+      <table class="sched"><thead><tr><th>Гараг</th><th>Ирэх</th><th>Тарах</th><th>Амралт</th></tr></thead><tbody id="ad-sched"></tbody></table>
+      <button type="button" id="ad-copy" style="margin-top:6px">Даваагийн цагийг Мягмар–Баасанд хуулах</button>
+      <label for="ad-am">Өглөө хийх ажил, чеклист (мөр бүрт нэг)</label><textarea id="ad-am" rows="6"></textarea>
+      <label for="ad-pm">Орой явахаас өмнө шалгах зүйлс (мөр бүрт нэг)</label><textarea id="ad-pm" rows="6"></textarea>
+      <div class="row" style="margin-top:10px"><button class="acc" id="ad-save">Хадгалах</button><button id="ad-del">Ажилтныг хасах</button></div>
+      <div id="ad-emsg"></div>
+    </div>
+    <div class="box">
+      <h3>Ирцийн QR код (байршил бүрт)</h3>
+      <p class="note">Байршил бүрт тусдаа QR код үүсгээд тэр газрын үүдэнд наана. Ажилтан аль байршлын кодыг уншуулснаар ирц нь тэр байршилд бүртгэгдэнэ. Код задарсан бол «Шинэ код» дарахад хуучин нь ажиллахаа болино.</p>
+      <div id="ad-points"></div>
+      <div class="row" style="margin-top:10px"><input id="ad-pname" placeholder="Шинэ байршлын нэр, жишээ: Зочид буудал"><button class="acc" id="ad-padd">Байршил нэмэх</button></div>
+      <div id="ad-qmsg"></div>
+    </div>
+  </div>
+</section>
+
+<section id="p-adm" hidden>
+  <div class="box" id="admonly">
+    <h3>Шинэ тооллого эхлүүлэх</h3>
+    <ol class="steps note">
+      <li>BAAZ → Бараа материал → Тооллого → Тооллогын жагсаалт → <b>Excel-ээр бүртгэх</b></li>
+      <li>Байршлаа сонгоод <b>ТАТАХ</b> дарж загвар файлаа татна (бүх бараа, системийн үлдэгдэлтэй гарна)</li>
+      <li>Тэр файлаа энд оруулна</li>
+    </ol>
+    <label for="nname">Тооллогын нэр</label>
+    <input id="nname" placeholder="Жишээ: 12-р сарын тооллого">
+    <label for="nfile">BAAZ-ийн тооллогын загвар (.xlsx)</label>
+    <input type="file" id="nfile" accept=".xlsx,.xls">
+    <div id="nprev" class="note"></div>
+    <button class="acc" id="ncreate" disabled style="margin-top:10px">Тооллого эхлүүлэх</button>
+  </div>
+  <div class="box">
+    <h3>Сонгосон тооллогын файл гаргах</h3>
+    <label for="xmode">Тоологдоогүй бараа</label>
+    <select id="xmode">
+      <option value="sys">Системийн үлдэгдлээр нь үлдээх (зөрүү 0)</option>
+      <option value="skip">Файлд оруулахгүй</option>
+      <option value="zero">0 гэж тооцох</option>
+    </select>
+    <div class="row" style="margin-top:10px">
+      <button class="pri" id="xbaaz">BAAZ-д оруулах Excel</button>
+      <button id="xdiff">Зөрүүний тайлан Excel</button>
+    </div>
+    <p class="note">BAAZ-д оруулах: Тооллого → Excel-ээр бүртгэх → байршил сонгох → «Excel файл оруулах» → Хадгалах. Оруулахаасаа өмнө файлаа нэг шалгаарай.</p>
+    <div id="xmsg"></div>
+  </div>
+  <div class="box" id="admsess">
+    <h3>Тооллогын төлөв</h3>
+    <div class="row"><button id="sclose">Хаах / Дахин нээх</button><button id="sdel">Устгах</button></div>
+    <div id="smsg2"></div>
+  </div>
+  <p class="note">Тоологч нэмэх: «Ирц» таб → «Ажилтнууд ба чеклист» хэсэгт ажилтан нэмээд PIN код өгнө.</p>
+</section>
+</main>
+<div id="scanov" hidden style="position:fixed;inset:0;background:#000;z-index:50;display:flex;flex-direction:column">
+  <video id="scanvid" playsinline muted style="flex:1;width:100%;object-fit:cover;min-height:0"></video>
+  <div style="position:absolute;left:10%;right:10%;top:38%;height:24%;border:3px solid #ff4a1c;border-radius:12px;pointer-events:none"></div>
+  <p id="scantxt" style="color:#fff;text-align:center;margin:8px">Кодыг хүрээнд багтаана уу</p>
+  <button id="scanclose" style="margin:10px;background:#fff;color:#111">Хаах</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(Math.round((+n||0)*1000)/1000).toLocaleString('mn-MN');
+const money=n=>Math.round(+n||0).toLocaleString('mn-MN');
+const segSafe=s=>String(s).replace(/[^A-Za-z0-9_\-.~:@+]/g,'_').slice(0,120);
+const hm=t=>{const d=new Date(t);return d.getHours().toString().padStart(2,'0')+':'+d.getMinutes().toString().padStart(2,'0')};
+
+let db=null,auth=null,me=null,isAdmin=false,canWrite=null,myName='',devEmp='';const FP=(...a)=>new firebase.firestore.FieldPath(...a);
+let sessions=new Map(),sid='',items=new Map(),byBar=new Map(),byCode=new Map();
+let counts=new Map();          // uid -> {c:{key:{q,t}}}
+let mine={};                   // my local entries key -> {q,t}
+let names={};
+let unsubC=null,cur=null,itemsSid='';
+
+function msg(el,text,kind){const e=$(el);e.innerHTML=text?`<div class="msg ${kind||''}">${esc(text)}</div>`:''}
+
+/* ---------- tabs ---------- */
+const tabs=['scan','res','att','adm'];
+function show(t){tabs.forEach(x=>{$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).hidden=x!==t});if(t==='res')renderRes();try{localStorage.setItem('tl-tab',t)}catch{}}
+tabs.forEach(x=>$('t-'+x).onclick=()=>show(x));
+
+/* ---------- init firebase ---------- */
+function gate(view){ // 'login' | 'app'
+  $('p-login').hidden=view!=='login';$('nav').hidden=view!=='app';
+  for(const x of tabs)$('p-'+x).hidden=true;
+  if(view==='app'){let t='scan';try{t=localStorage.getItem('tl-tab')||'scan'}catch{}if(pendingHash)t='att';show(tabs.includes(t)?t:'scan')}
+}
+let started=false;
+(async()=>{
+  if(!window.FB_CONFIG||!window.firebase){msg('gmsg','Тохиргоо (config.js) олдсонгүй.','err');return}
+  firebase.initializeApp(window.FB_CONFIG);auth=firebase.auth();db=firebase.firestore();
+  auth.onAuthStateChanged(async u=>{
+    if(!u){try{await auth.signInAnonymously()}catch(e){msg('gmsg','Холбогдож чадсангүй ('+e.code+')','err')}return}
+    me=u.uid;
+    if(!u.isAnonymous){
+      try{await db.doc('adminmeta/check').get();isAdmin=true}catch{isAdmin=false}
+      if(!isAdmin){msg('l-msg','Энэ Google эрх удирдагч биш байна.','err');await auth.signOut();return}
+      myName='Удирдагч';startApp();return;
+    }
+    try{const d=await db.doc('devices/'+me).get();if(d.exists){devEmp=d.data().emp;myEmp=devEmp;startApp();return}}catch{}
+    showLogin();
+  });
+})();
+let empUnsubLogin=null;
+function showLogin(){
+  gate('login');$('who').textContent='Нэвтрээгүй';$('logout').hidden=true;
+  if(empUnsubLogin)return;
+  empUnsubLogin=db.collection('emps').onSnapshot(s=>{
+    const list=s.docs.map(d=>[d.id,d.data()]).sort((a,b)=>String(a[1].name).localeCompare(String(b[1].name)));
+    $('l-emp').innerHTML='<option value="">— нэрээ сонгоно уу —</option>'+list.map(([k,v])=>`<option value="${esc(k)}">${esc(v.name)}${v.role?' · '+esc(v.role):''}</option>`).join('');
+  },e=>msg('l-msg','Ажилтны жагсаалт уншиж чадсангүй ('+e.code+')','err'));
+}
+$('l-go').onclick=async()=>{
+  const emp=$('l-emp').value,pin=$('l-pin').value.trim();
+  if(!emp||!pin){msg('l-msg','Нэр, PIN кодоо оруулна уу.','err');return}
+  $('l-go').disabled=true;
+  try{await db.doc('devices/'+me).set({emp,pin,at:Date.now()});devEmp=emp;myEmp=emp;$('l-pin').value='';startApp()}
+  catch(e){msg('l-msg','PIN код буруу байна.','err')}
+  $('l-go').disabled=false;
+};
+$('l-admin').onclick=async()=>{
+  try{await auth.signInWithPopup(new firebase.auth.GoogleAuthProvider())}
+  catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment')auth.signInWithRedirect(new firebase.auth.GoogleAuthProvider());else msg('l-msg','Нэвтэрч чадсангүй ('+e.code+')','err')}
+};
+$('logout').onclick=async()=>{
+  if(!isAdmin){try{await db.doc('devices/'+me).delete()}catch{}}
+  try{localStorage.removeItem('tl-sid')}catch{}
+  await auth.signOut();location.reload();
+};
+function startApp(){
+  if(empUnsubLogin){empUnsubLogin();empUnsubLogin=null}
+  gate('app');$('logout').hidden=false;
+  if(started){return}started=true;
+  const timer=setTimeout(()=>msg('gmsg','Сантай холбогдож чадахгүй байна. Интернэтээ шалгана уу.','err'),10000);
+  $('admonly').hidden=!isAdmin;$('admsess').hidden=!isAdmin;
+  attInit();
+  db.collection('sessions').onSnapshot(s=>{
+    clearTimeout(timer);msg('gmsg','');
+    sessions=new Map(s.docs.map(d=>[d.id,d.data()]));renderSess();
+  },e=>{clearTimeout(timer);msg('gmsg','Тооллогын жагсаалт уншиж чадсангүй ('+e.code+')','err')});
+}
+function setWho(){$('who').textContent=isAdmin?'Удирдагч':(emps.get(devEmp)?.name||'Ажилтан');myName=isAdmin?'Удирдагч':(emps.get(devEmp)?.name||'')}
+
+function renderSess(){
+  const list=[...sessions.entries()].sort((a,b)=>(b[1].created||0)-(a[1].created||0));
+  let want=sid;
+  if(!want){try{want=localStorage.getItem('tl-sid')||''}catch{}}
+  if(!sessions.has(want))want=(list.find(([,v])=>v.status!=='closed')||list[0]||[''])[0];
+  $('sess').innerHTML=list.length?list.map(([k,v])=>`<option value="${esc(k)}">${esc(v.name)}${v.status==='closed'?' (хаагдсан)':''}</option>`).join(''):'<option value="">— тооллого алга —</option>';
+  $('sess').value=want||'';
+  if(want!==sid)pickSess(want);else renderInfo();
+  if(!list.length)msg('smsg',isAdmin?'Эхлээд «Удирдлага» хэсгээс BAAZ-ийн загвар файлаар тооллого үүсгэнэ үү.':'Одоогоор нээлттэй тооллого алга. Удирдагч тооллого үүсгэхийг хүлээнэ үү.');
+}
+$('sess').onchange=e=>pickSess(e.target.value);
+
+function renderInfo(){
+  const s=sessions.get(sid);
+  $('sessinfo').textContent=s?`${s.loc||''} · ${fmt(s.total)} бараа${s.status==='closed'?' · хаагдсан':''}`:'';
+}
+
+async function pickSess(id){
+  sid=id||'';try{localStorage.setItem('tl-sid',sid)}catch{}
+  renderInfo();
+  if(unsubC){unsubC();unsubC=null}
+  counts=new Map();mine={};myExists=false;items=new Map();byBar=new Map();byCode=new Map();cur=null;$('item').hidden=true;
+  if(!sid)return;
+  msg('smsg','Барааны жагсаалт ачаалж байна…');
+  try{
+    const s=await db.collection('items').where('sid','==',sid).get();
+    if(sid!==id)return;
+    const rows=s.docs.map(d=>d.data()).sort((a,b)=>a.k-b.k).flatMap(d=>d.rows||[]);
+    for(const r of rows){
+      const it={id:r[0],code:r[1],bar:r[2],name:r[3],unit:r[4],price:+r[5]||0,sys:+r[6]||0,cat:r[7]};
+      items.set(it.id,it);
+      String(it.bar||'').split(/[,;\s]+/).map(b=>b.replace(/^\+/,'').trim()).filter(Boolean).forEach(b=>{if(!byBar.has(b))byBar.set(b,it.id)});
+      if(it.code)byCode.set(String(it.code).toLowerCase(),it.id);
+    }
+    itemsSid=sid;
+    msg('smsg',items.size?'':'Энэ тооллогод бараа алга.');
+  }catch(e){msg('smsg','Барааны жагсаалт ачаалж чадсангүй ('+(e.code||e)+')','err')}
+  unsubC=db.collection('counts').where('sid','==',sid).onSnapshot(s=>{
+    counts=new Map(s.docs.map(d=>[d.data().uid,d.data()]));
+    const m=counts.get(me);
+    if(m&&!s.metadata.hasPendingWrites){for(const[k,v]of Object.entries(m.c||{})){if(!mine[k]||(v.t||0)>=(mine[k].t||0))mine[k]=v}}
+    loadNames();renderRecent();if(cur)renderItem();if(!$('p-res').hidden)renderRes();
+  },e=>msg('smsg','Тоолсон мэдээлэл шинэчлэгдэхгүй байна ('+e.code+')','err'));
+}
+
+function loadNames(){for(const[u,d]of counts)if(d.name)names[u]=d.name}
+const nm=u=>names[u]||(u===me?'Би':'Тоологч '+String(u).slice(-4));
+
+/* ---------- totals ---------- */
+function totalFor(key){
+  let t=0,any=false;const who=[];
+  for(const[u,d]of counts){const e=u===me?mine[key]:(d.c||{})[key];if(e&&e.q!=null){t+=+e.q;any=true;who.push([u,+e.q])}}
+  if(!counts.has(me)&&mine[key]&&mine[key].q!=null){t+=+mine[key].q;any=true;who.push([me,+mine[key].q])}
+  return{t,any,who};
+}
+
+/* ---------- lookup ---------- */
+function variants(c){c=String(c).trim().replace(/^\+/,'');const v=[c];if(/^\d{12}$/.test(c))v.push('0'+c);if(/^0\d{12}$/.test(c))v.push(c.slice(1));return v}
+function lookup(text){
+  text=String(text||'').trim();$('picks').innerHTML='';
+  if(!text)return;
+  if(!items.size){msg('smsg','Барааны жагсаалт ачаалаагүй байна.','err');return}
+  for(const v of variants(text)){if(byBar.has(v))return openItem(byBar.get(v))}
+  if(byCode.has(text.toLowerCase()))return openItem(byCode.get(text.toLowerCase()));
+  const q=text.toLowerCase();
+  const hits=[...items.values()].filter(i=>String(i.name).toLowerCase().includes(q)||String(i.bar).includes(q)).slice(0,30);
+  if(hits.length===1)return openItem(hits[0].id);
+  if(hits.length){msg('smsg',hits.length+' бараа олдлоо, сонгоно уу:');$('picks').innerHTML=hits.map(i=>`<li data-id="${esc(i.id)}">${esc(i.name)}<small>${esc(i.bar)} · ${fmt(i.sys)} ${esc(i.unit)}</small></li>`).join('');return}
+  if(/^\d{6,}$/.test(text)){openUnknown(text);return}
+  msg('smsg','«'+text+'» олдсонгүй.','err');$('item').hidden=true;cur=null;
+}
+$('picks').onclick=e=>{const li=e.target.closest('li');if(li)openItem(li.dataset.id)};
+$('findf').onsubmit=e=>{e.preventDefault();lookup($('q').value);$('q').select()};
+
+function openItem(id){cur={key:id,it:items.get(id)};$('picks').innerHTML='';msg('smsg','');renderItem(true)}
+function openUnknown(code){cur={key:'x:'+code,it:{id:'x:'+code,name:'Бүртгэлгүй баркод',bar:code,code:'',unit:'',price:0,sys:0,cat:''},unk:true};msg('smsg','Энэ баркод BAAZ-ийн жагсаалтад алга. Тоог нь тэмдэглэж болно, тайланд тусад нь гарна.','err');renderItem(true)}
+
+function renderItem(fresh){
+  const {it,key}=cur;$('item').hidden=false;
+  $('i-name').textContent=it.name;
+  $('i-meta').textContent=[it.bar,it.code,it.cat,it.price?money(it.price)+'₮':'',it.unit].filter(Boolean).join(' · ');
+  const tt=totalFor(key);
+  $('i-sys').textContent=fmt(it.sys);
+  $('i-tot').textContent=tt.any?fmt(tt.t):'—';
+  const d=tt.t-it.sys;$('i-diff').textContent=tt.any?(d>0?'+':'')+fmt(d):'—';$('i-diff').className=tt.any?(d<0?'neg':d>0?'pos':''):'';
+  $('i-who').textContent=tt.who.length?'Тоолсон: '+tt.who.map(([u,q])=>nm(u)+' '+fmt(q)).join(', '):'Одоогоор хэн ч тоолоогүй.';
+  if(fresh){const m=mine[key];$('i-q').value=m&&m.q!=null?m.q:'';$('item').classList.remove('flash');void $('item').offsetWidth;$('item').classList.add('flash');setTimeout(()=>{$('i-q').focus();$('i-q').select()},50)}
+}
+$('i-plus').onclick=()=>{$('i-q').value=(+$('i-q').value||0)+1};
+$('i-minus').onclick=()=>{$('i-q').value=Math.max(0,(+$('i-q').value||0)-1)};
+$('i-q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save(false)}};
+$('i-save').onclick=()=>save(false);
+$('i-add').onclick=()=>save(true);
+
+function save(add){
+  if(!cur)return;const s=sessions.get(sid);
+  if(s?.status==='closed'){msg('smsg','Энэ тооллого хаагдсан.','err');return}
+  const raw=$('i-q').value.trim().replace(',','.');
+  if(raw===''||isNaN(+raw)||+raw<0){msg('smsg','Тоогоо зөв оруулна уу.','err');return}
+  let q=+raw;if(add)q+=(mine[cur.key]?.q||0);
+  q=Math.round(q*1000)/1000;
+  const e={q,t:Date.now()};if(cur.unk)e.b=cur.it.bar;
+  mine[cur.key]=e;queue(cur.key,e);
+  renderRecent();
+  msg('smsg',`Хадгаллаа: ${cur.it.name} — ${fmt(q)}. Дахин оруулах бол дахин уншуулна уу.`,'ok');
+  cur=null;$('item').hidden=true;
+  $('q').value='';
+}
+
+/* ---------- write queue (one write at a time to my doc) ---------- */
+let pending={},writing=false,myExists=false;
+const myPath=()=>'counts/'+segSafe(sid)+'__'+segSafe(me||'anon');
+function queue(k,v){pending[k]=v;flush()}
+async function flush(){
+  if(writing||!db)return;writing=true;
+  try{
+    while(Object.keys(pending).length){
+      const batch=pending;pending={};const ref=db.doc(myPath());
+      try{
+        if(!myExists&&!counts.has(me)){
+          const snap=await ref.get();
+          if(!snap.exists){await ref.set({sid,uid:me,name:myName,c:batch,at:Date.now()});myExists=true;continue}
+        }
+        myExists=true;
+        const args=[];for(const[k,v]of Object.entries(batch))args.push(FP('c',k),v);args.push('at',Date.now(),'name',myName);await ref.update(...args);
+      }catch(e){
+        for(const[k,v]of Object.entries(batch))if(!pending[k])pending[k]=v;
+        msg('smsg','Хадгалж чадсангүй ('+(e.code||'алдаа')+'). Дахин оролдоно…','err');
+        if(e.code==='permission-denied'){pending={};msg('smsg','Хадгалах эрх алга. Дахин нэвтэрнэ үү.','err');break}
+        await new Promise(r=>setTimeout(r,2500+Math.random()*1500));
+      }
+    }
+  }finally{writing=false}
+}
+
+function renderRecent(){
+  const list=Object.entries(mine).filter(([,v])=>v.q!=null).sort((a,b)=>b[1].t-a[1].t).slice(0,12);
+  $('recent').innerHTML=list.map(([k,v])=>{const it=items.get(k);return `<tr data-k="${esc(k)}"><td>${esc(it?it.name:'Бүртгэлгүй '+(v.b||k.slice(2)))}</td><td class="n">${fmt(v.q)}</td><td>${hm(v.t)}</td></tr>`}).join('')||'<tr><td colspan="3" class="note">Одоогоор алга.</td></tr>';
+}
+
+/* ---------- barcode from photo ---------- */
+let zx=null;
+function loadZX(){return zx||(zx=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://unpkg.com/@zxing/library@0.21.3/umd/index.min.js';s.onload=()=>ok(window.ZXing);s.onerror=no;document.head.appendChild(s)}))}
+async function toCanvas(file,rot,max){
+  const bmp=await createImageBitmap(file);
+  const sc=Math.min(1,max/Math.max(bmp.width,bmp.height));
+  const w=Math.round(bmp.width*sc),h=Math.round(bmp.height*sc);
+  const c=document.createElement('canvas');c.width=rot?h:w;c.height=rot?w:h;const g=c.getContext('2d');
+  if(rot){g.translate(h,0);g.rotate(Math.PI/2)}g.drawImage(bmp,0,0,w,h);return c;
+}
+async function decode(file){
+  if('BarcodeDetector'in window){
+    try{const d=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e','code_128','code_39','code_93','itf','codabar','qr_code']});const bmp=await createImageBitmap(file);const r=await d.detect(bmp);if(r.length)return r[0].rawValue}catch{}
+  }
+  const Z=await loadZX();
+  const hints=new Map();hints.set(Z.DecodeHintType.TRY_HARDER,true);
+  hints.set(Z.DecodeHintType.POSSIBLE_FORMATS,[Z.BarcodeFormat.EAN_13,Z.BarcodeFormat.EAN_8,Z.BarcodeFormat.UPC_A,Z.BarcodeFormat.UPC_E,Z.BarcodeFormat.CODE_128,Z.BarcodeFormat.CODE_39,Z.BarcodeFormat.ITF,Z.BarcodeFormat.QR_CODE]);
+  const reader=new Z.MultiFormatReader();reader.setHints(hints);
+  for(const [rot,max] of [[0,1600],[1,1600],[0,900],[1,900]]){
+    try{
+      const c=await toCanvas(file,rot,max);const g=c.getContext('2d');const img=g.getImageData(0,0,c.width,c.height);
+      const lum=new Z.RGBLuminanceSource(rgbaToLum(img.data),c.width,c.height);
+      const bb=new Z.BinaryBitmap(new Z.HybridBinarizer(lum));
+      return reader.decode(bb).getText();
+    }catch{}
+  }
+  return null;
+}
+function rgbaToLum(d){const o=new Uint8ClampedArray(d.length/4);for(let i=0,j=0;i<d.length;i+=4,j++)o[j]=(d[i]*306+d[i+1]*601+d[i+2]*117)>>10;return o}
+let liveReader=null,liveDone=null;
+async function liveScan(){
+  let Z;try{Z=await loadZX()}catch{return null}
+  return new Promise(ok=>{
+    liveDone=v=>{try{liveReader&&liveReader.reset()}catch{}liveReader=null;$('scanov').hidden=true;liveDone=null;ok(v)};
+    $('scanov').hidden=false;$('scantxt').textContent='Кодыг хүрээнд багтаана уу';
+    const hints=new Map();hints.set(Z.DecodeHintType.TRY_HARDER,true);
+    liveReader=new Z.BrowserMultiFormatReader(hints,300);
+    liveReader.decodeFromConstraints({video:{facingMode:{ideal:'environment'},width:{ideal:1280}}},$('scanvid'),(res)=>{if(res&&liveDone){navigator.vibrate?.(80);liveDone(res.getText())}})
+      .catch(()=>{$('scantxt').textContent='Камер нээгдсэнгүй. Камерын зөвшөөрлөө шалгана уу, эсвэл «Зураг авч уншуулах»-ыг ашиглана уу.'});
+  });
+}
+$('scanclose').onclick=()=>liveDone&&liveDone(null);
+$('livebtn').onclick=async()=>{const code=await liveScan();if(code){$('q').value=code;lookup(code)}};
+$('camfile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  msg('smsg','Баркод уншиж байна…');
+  try{const code=await decode(f);if(code){$('q').value=code;lookup(code)}else msg('smsg','Баркод уншигдсангүй. Ойртуулж, гэрэлтэй газар дахин зураг авна уу, эсвэл дугаарыг нь гараар бичнэ үү.','err')}
+  catch(err){msg('smsg','Уншиж чадсангүй. Баркодын дугаарыг гараар бичнэ үү.','err')}
+};
+
+/* ---------- results ---------- */
+function agg(){
+  const out=new Map();
+  const keys=new Set(Object.keys(mine));for(const d of counts.values())for(const k of Object.keys(d.c||{}))keys.add(k);
+  for(const k of keys){const t=totalFor(k);if(t.any)out.set(k,t)}
+  return out;
+}
+let resRows=[];
+function renderRes(){
+  const A=agg();const s=sessions.get(sid);
+  let counted=0,diffN=0,short=0,over=0,unk=0;
+  for(const[k,t]of A){if(k.startsWith('x:')){unk++;continue}const it=items.get(k);if(!it)continue;counted++;const d=t.t-it.sys;if(Math.abs(d)>1e-9){diffN++;if(d<0)short+=d*it.price;else over+=d*it.price}}
+  const withStock=[...items.values()].filter(i=>i.sys>0).length;
+  const pct=items.size?Math.min(100,counted/Math.max(1,withStock)*100):0;
+  $('kpis').innerHTML=[[fmt(counted),'тоологдсон бараа'],[fmt(withStock),'системд үлдэгдэлтэй'],[fmt(diffN),'зөрүүтэй'],[money(short)+'₮','дутуу дүн'],[money(over)+'₮','илүү дүн']].map(([b,s])=>`<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  $('prog').style.width=pct.toFixed(1)+'%';
+  const per=[...counts.entries()].map(([u,d])=>[u,Object.values(u===me?mine:d.c||{}).filter(v=>v.q!=null).length]);
+  $('peeps').innerHTML=per.map(([u,n])=>`<span>${esc(nm(u))}: ${n}</span>`).join('');
+  const f=$('flt').value,q=$('rq').value.trim().toLowerCase();
+  let rows=[];
+  if(f==='todo'){rows=[...items.values()].filter(i=>i.sys>0&&!A.has(i.id)).map(i=>({k:i.id,name:i.name,bar:i.bar,sys:i.sys,t:null,d:null,v:null}))}
+  else if(f==='unk'){rows=[...A].filter(([k])=>k.startsWith('x:')).map(([k,t])=>({k,name:'Бүртгэлгүй баркод',bar:k.slice(2),sys:0,t:t.t,d:t.t,v:0}))}
+  else{rows=[...A].filter(([k])=>!k.startsWith('x:')&&items.has(k)).map(([k,t])=>{const i=items.get(k);const d=t.t-i.sys;return{k,name:i.name,bar:i.bar,sys:i.sys,t:t.t,d,v:d*i.price}});if(f==='diff')rows=rows.filter(r=>Math.abs(r.d)>1e-9);rows.sort((a,b)=>Math.abs(b.v)-Math.abs(a.v))}
+  if(q)rows=rows.filter(r=>String(r.name).toLowerCase().includes(q)||String(r.bar).includes(q));
+  resRows=rows;
+  const lim=300;
+  $('rows').innerHTML=rows.slice(0,lim).map(r=>`<tr><td>${esc(r.name)}<br><small class="note">${esc(r.bar)}</small></td><td class="n">${fmt(r.sys)}</td><td class="n">${r.t==null?'—':fmt(r.t)}</td><td class="n ${r.d<0?'neg':r.d>0?'pos':''}">${r.d==null?'':(r.d>0?'+':'')+fmt(r.d)}</td><td class="n ${r.v<0?'neg':r.v>0?'pos':''}">${r.v==null?'':money(r.v)}</td></tr>`).join('')||'<tr><td colspan="5" class="note">Мэдээлэл алга.</td></tr>';
+  $('rnote').textContent=rows.length>lim?`Эхний ${lim} мөрийг харуулав (нийт ${rows.length}). Бүгдийг Excel-ээр гаргана уу.`:(s?'':'Тооллого сонгогдоогүй байна.');
+}
+$('flt').onchange=renderRes;$('rq').oninput=renderRes;
+$('copy').onclick=async()=>{
+  const t=['Бараа\tБаркод\tСистем\tТоолсон\tЗөрүү\tЗөрүү дүн'].concat(resRows.map(r=>[r.name,r.bar,r.sys,r.t??'',r.d??'',r.v==null?'':Math.round(r.v)].join('\t'))).join('\n');
+  try{await navigator.clipboard.writeText(t);$('copy').textContent='Хуулагдлаа'}catch{$('copy').textContent='Хуулж чадсангүй'}
+  setTimeout(()=>$('copy').textContent='Хүснэгтийг хуулах',2000);
+};
+
+/* ---------- admin: new session from BAAZ template ---------- */
+let parsed=null;
+$('nfile').onchange=async e=>{
+  parsed=null;$('ncreate').disabled=true;const f=e.target.files[0];if(!f)return;
+  try{
+    const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const ws=wb.Sheets[wb.SheetNames[0]];
+    const aoa=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});
+    const hi=aoa.findIndex(r=>r.some(c=>String(c).trim()==='Баркод'));
+    if(hi<0)throw new Error('«Баркод» багана олдсонгүй. BAAZ-ийн тооллогын загвар мөн эсэхийг шалгана уу.');
+    const H=aoa[hi].map(c=>String(c).trim());const ix=n=>H.indexOf(n);
+    const need=['Бараа','Код','Баркод','Хэмжих нэгж','Зарах үнэ','Системийн үлдэгдэл','ID'];
+    const miss=need.filter(n=>ix(n)<0);if(miss.length)throw new Error('Дутуу багана: '+miss.join(', '));
+    let locId='',loc='';
+    for(const r of aoa.slice(0,hi)){const i=r.findIndex(c=>String(c).includes('Байршил'));if(i>=0){locId=String(r[i+1]||'');loc=String(r[i+2]||'')}}
+    const rows=aoa.slice(hi+1).filter(r=>String(r[ix('ID')]).trim()).map(r=>[String(r[ix('ID')]).trim(),String(r[ix('Код')]),String(r[ix('Баркод')]).trim(),String(r[ix('Бараа')]),String(r[ix('Хэмжих нэгж')]),+r[ix('Зарах үнэ')]||0,+r[ix('Системийн үлдэгдэл')]||0,ix('Ангилал')>=0?String(r[ix('Ангилал')]):'']);
+    if(!rows.length)throw new Error('Бараа олдсонгүй.');
+    parsed={locId,loc,rows,title:String((aoa[0]||[]).find(c=>c)||'Бараа материалын тооллого')};
+    $('nprev').textContent=`Байршил: ${loc||'?'} · ${rows.length} бараа · системд үлдэгдэлтэй ${rows.filter(r=>r[6]>0).length}`;
+    if(!$('nname').value){const d=new Date();$('nname').value=`${loc||'Тооллого'} ${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+    $('ncreate').disabled=false;
+  }catch(err){$('nprev').textContent='Алдаа: '+(err.message||err)}
+};
+$('ncreate').onclick=async()=>{
+  if(!parsed)return;$('ncreate').disabled=true;
+  const id='s'+Date.now().toString(36);const CH=700;const n=Math.ceil(parsed.rows.length/CH);
+  try{
+    for(let k=0;k<n;k++){$('nprev').textContent=`Хадгалж байна… ${k+1}/${n}`;await db.doc(`items/${id}_${k}`).set({sid:id,k,rows:parsed.rows.slice(k*CH,(k+1)*CH)});await new Promise(r=>setTimeout(r,400))}
+    await db.doc('sessions/'+id).set({name:$('nname').value.trim()||'Тооллого',loc:parsed.loc,locId:parsed.locId,title:parsed.title,total:parsed.rows.length,chunks:n,status:'open',created:Date.now(),by:me});
+    $('nprev').textContent='Тооллого үүслээ. Тоологчид одоо уншуулж эхэлж болно.';
+    sid='';try{localStorage.setItem('tl-sid',id)}catch{}
+    $('nfile').value='';$('nname').value='';parsed=null;
+  }catch(e){$('nprev').textContent='Хадгалж чадсангүй ('+(e.code||e)+')';$('ncreate').disabled=false}
+};
+
+/* ---------- admin: close / delete ---------- */
+$('sclose').onclick=async()=>{
+  const s=sessions.get(sid);if(!s)return;
+  try{await db.doc('sessions/'+sid).update({status:s.status==='closed'?'open':'closed'});msg('smsg2',s.status==='closed'?'Дахин нээлээ.':'Хаалаа. Цаашид тоо оруулах боломжгүй.','ok')}catch(e){msg('smsg2','Алдаа ('+e.code+')','err')}
+};
+let delArm=0;
+$('sdel').onclick=async()=>{
+  const s=sessions.get(sid);if(!s)return;
+  if(Date.now()-delArm>5000){delArm=Date.now();$('sdel').textContent='Дахин дарж баталгаажуулна уу';msg('smsg2',`«${s.name}» тооллого болон бүх тоолсон мэдээлэл устна. Буцаах боломжгүй.`,'err');setTimeout(()=>$('sdel').textContent='Устгах',5000);return}
+  $('sdel').disabled=true;
+  try{
+    const id=sid;
+    for(const d of (await db.collection('counts').where('sid','==',id).get()).docs)await db.doc('counts/'+d.id).delete();
+    for(const d of (await db.collection('items').where('sid','==',id).get()).docs)await db.doc('items/'+d.id).delete();
+    await db.doc('sessions/'+id).delete();sid='';msg('smsg2','Устгалаа.','ok');
+  }catch(e){msg('smsg2','Устгаж чадсангүй ('+(e.code||e)+')','err')}
+  $('sdel').disabled=false;$('sdel').textContent='Устгах';
+};
+
+/* ---------- export ---------- */
+function dlBlob(name,blob){const u=URL.createObjectURL(blob);const a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+async function saveFile(name,wb){
+  const out=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+  dlBlob(name,new Blob([out],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));msg('xmsg','Файл бэлэн: '+name,'ok');
+}
+const stamp=()=>{const d=new Date();return `${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}_${String(d.getHours()).padStart(2,'0')}${String(d.getMinutes()).padStart(2,'0')}`};
+$('xbaaz').onclick=()=>{
+  const s=sessions.get(sid);if(!s||!items.size){msg('xmsg','Тооллого сонгоно уу.','err');return}
+  const A=agg(),mode=$('xmode').value;
+  const aoa=[['','','',s.title||'Бараа материалын тооллого'],['','','','','Байршил: ',s.locId||'',s.loc||''],['№','Ангилал','Бараа','Код','Баркод','Хэмжих нэгж','Зарах үнэ','Системийн үлдэгдэл','Тоолсон тоо','Зөрүү','Тайлбар','ID']];
+  let n=0;
+  for(const it of items.values()){
+    const t=A.get(it.id);let q;
+    if(t)q=t.t;else if(mode==='skip')continue;else q=mode==='sys'?it.sys:0;
+    n++;aoa.push([n,it.cat,it.name,it.code,it.bar,it.unit,it.price,it.sys,q,null,t?'':'',it.id]);
+  }
+  const ws=XLSX.utils.aoa_to_sheet(aoa);
+  for(let r=4;r<4+n;r++)ws['J'+r]={t:'n',f:`I${r}-H${r}`,v:(aoa[r-1][8]-aoa[r-1][7])};
+  ws['!cols']=[{wch:6},{wch:18},{wch:36},{wch:16},{wch:16},{wch:10},{wch:10},{wch:12},{wch:12},{wch:10},{wch:14},{wch:34}];
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Тооллого');
+  saveFile(`Тооллого_BAAZ_${stamp()}.xlsx`,wb);
+};
+$('xdiff').onclick=()=>{
+  const s=sessions.get(sid);if(!s||!items.size){msg('xmsg','Тооллого сонгоно уу.','err');return}
+  const A=agg();
+  const rows=[['Ангилал','Бараа','Код','Баркод','Нэгж','Зарах үнэ','Системд','Тоолсон','Зөрүү','Зөрүү дүн ₮','Хэн тоолсон']];
+  for(const[k,t]of A){
+    if(k.startsWith('x:')){rows.push(['','Бүртгэлгүй баркод','',k.slice(2),'',0,0,t.t,t.t,0,t.who.map(([u,q])=>nm(u)+' '+q).join(', ')]);continue}
+    const i=items.get(k);if(!i)continue;const d=t.t-i.sys;if(Math.abs(d)<1e-9)continue;
+    rows.push([i.cat,i.name,i.code,i.bar,i.unit,i.price,i.sys,t.t,d,Math.round(d*i.price),t.who.map(([u,q])=>nm(u)+' '+q).join(', ')]);
+  }
+  const todo=[['Ангилал','Бараа','Код','Баркод','Нэгж','Зарах үнэ','Системд']].concat([...items.values()].filter(i=>i.sys>0&&!A.has(i.id)).map(i=>[i.cat,i.name,i.code,i.bar,i.unit,i.price,i.sys]));
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Зөрүү');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(todo),'Тоологдоогүй');
+  saveFile(`Тооллого_зөрүү_${stamp()}.xlsx`,wb);
+};
+
+/* ================= ATTENDANCE ================= */
+let emps=new Map(),attCfg=null,attToday=new Map(),myEmp='',flow=null,qrLib=null,adDay=new Map(),unsubAd=null,unsubMy=null;
+const dkey=(d=new Date())=>`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
+const dlabel=k=>`${k.slice(0,4)}-${k.slice(4,6)}-${k.slice(6)}`;
+const lines=t=>String(t||'').split('\n').map(s=>s.trim()).filter(Boolean);
+function attInit(){
+  db.collection('emps').onSnapshot(s=>{emps=new Map(s.docs.map(d=>[d.id,d.data()]));setWho();renderAttPick();renderAdEmp();renderAdDay()},e=>msg('a-msg','Ажилтны жагсаалт уншиж чадсангүй ('+e.code+')','err'));
+  db.doc('attcfg/main').onSnapshot(s=>{attCfg=s.exists?s.data():null;drawQR();if(myEmp&&emps.size)renderMe()},()=>{});
+  $('a-admin').hidden=!isAdmin;
+  if(isAdmin){$('ad-date').value=dlabel(dkey());subAd()}
+}
+function renderAttPick(){
+  $('a-staff').hidden=isAdmin&&!devEmp;if(isAdmin&&!devEmp)return;
+  const list=[...emps.entries()].sort((a,b)=>String(a[1].name).localeCompare(String(b[1].name)));
+  $('a-emp').innerHTML='<option value="">— нэрээ сонгоно уу —</option>'+list.map(([k,v])=>`<option value="${esc(k)}">${esc(v.name)}${v.role?' · '+esc(v.role):''}</option>`).join('');
+  if(myEmp&&!emps.has(myEmp)&&emps.size)myEmp='';
+  $('a-pickbox').hidden=!!myEmp;$('a-me').hidden=!myEmp;
+  if(!emps.size)$('a-pickbox').querySelector('.note').textContent=isAdmin?'Доорх «Ажилтнууд ба чеклист» хэсгээс ажилтнаа нэмнэ үү.':'Ажилтны жагсаалт хоосон байна. Удирдагчид хандана уу.';
+  if(myEmp)subMy();
+}
+$('a-emp').onchange=e=>{myEmp=e.target.value;try{localStorage.setItem('tl-emp',myEmp)}catch{}renderAttPick()};
+$('a-switch').hidden=true;
+let mySubKey='';
+function subMy(){
+  const k=dkey()+'_'+myEmp;if(k===mySubKey&&unsubMy)return;mySubKey=k;
+  if(unsubMy)unsubMy();
+  unsubMy=db.collection('att').where('day','==',dkey()).where('emp','==',myEmp).onSnapshot(s=>{attToday=new Map(s.docs.map(d=>[d.data().type,{id:d.id,...d.data()}]));attLoaded=!s.metadata.fromCache;renderMe()},e=>msg('a-msg','Ирц уншиж чадсангүй ('+e.code+')','err'));
+}
+const ART=location.origin+location.pathname;
+const qrText=p=>ART+'#irts-'+String(p.qr).replace('KT-IRTS-','');
+function normCode(t){const m=String(t).match(/irts-([0-9a-f]{8,})/i);return m?'KT-IRTS-'+m[1].toLowerCase():String(t).trim()}
+let pendingHash='',attLoaded=false;
+function readHash(){if(/^#irts-/i.test(location.hash)){pendingHash=normCode(location.hash);try{history.replaceState(null,'',location.pathname+location.search)}catch{}if(started)show('att')}}
+readHash();window.addEventListener('hashchange',()=>{readHash();if(myEmp)renderMe()});
+function tryHash(){
+  if(!pendingHash||!attLoaded||!attCfg)return;
+  const code=pendingHash;pendingHash='';
+  const pt=points().find(p=>p.qr===code);
+  if(!pt){msg('a-msg','Энэ QR код хүчингүй байна. Удирдагчаас шинэ кодыг асууна уу.','err');return}
+  const type=!attToday.get('in')?'in':!attToday.get('out')?'out':'';
+  if(!type){msg('a-msg','Өнөөдрийн ирэх, явах бүртгэл аль хэдийн хийгдсэн байна.','ok');return}
+  flow={type,step:'self',qrAt:Date.now(),loc:pt.name};$('a-flow').hidden=false;$('a-prev').hidden=true;setFlowUI();
+  msg('a-msg',`QR код зөв: ${pt.name}. Одоо өөрийнхөө зургийг авна уу.`,'ok');
+}
+function renderMe(){
+  const e=emps.get(myEmp);if(!e)return;
+  $('a-name').textContent=e.name;
+  const i=attToday.get('in'),o=attToday.get('out');
+  const sc=schedFor(e,Date.now());
+  $('a-today').textContent=`Өнөөдөр ${dlabel(dkey())} (${DAYS[new Date().getDay()]}) · Ирсэн: ${i?hm(i.t):'—'} · Явсан: ${o?hm(o.t):'—'}`+(sc.off?' · Амралтын өдөр':sc.s?` · Ажлын цаг ${sc.s}–${sc.e||'?'}`:'');
+  $('a-in').disabled=!!i;$('a-out').disabled=!i||!!o;
+  let h='';
+  if(i)h+=checklist('in','Өнөөдрийн ажил, чеклист',e.am||[],i);
+  if(o)h+=checklist('out','Явахаас өмнө шалгах',e.pm||[],o);
+  else if(i&&(e.pm||[]).length)h+=`<p class="note">Явахдаа «Явлаа» дармагц оройн чеклист гарч ирнэ.</p>`;
+  $('a-lists').innerHTML=h;
+  tryHash();
+}
+function checklist(type,title,items,rec){
+  const done=rec.done||{};const n=items.filter((_,j)=>done[j]).length;
+  return `<div class="box"><h3>${esc(title)} <span class="note">${n}/${items.length}</span></h3>${items.length?items.map((t,j)=>`<label class="chk"><input type="checkbox" data-type="${type}" data-j="${j}" ${done[j]?'checked':''}> <span>${esc(t)}</span></label>`).join(''):'<p class="note">Чеклист оруулаагүй байна.</p>'}</div>`;
+}
+$('a-lists').onchange=async e=>{
+  const c=e.target.closest('input[type=checkbox]');if(!c)return;
+  const rec=attToday.get(c.dataset.type);if(!rec)return;
+  c.disabled=true;
+  try{await db.doc('att/'+rec.id).update(FP('done',String(c.dataset.j)),c.checked,'dt',Date.now())}catch(err){c.checked=!c.checked;msg('a-msg','Хадгалж чадсангүй ('+err.code+')','err')}
+  c.disabled=false;
+};
+function startFlow(type){
+  if(!points().length){msg('a-msg','Удирдагч QR код үүсгээгүй байна.','err');return}
+  flow={type,step:'qr'};$('a-flow').hidden=false;$('a-prev').hidden=true;msg('a-msg','');setFlowUI();
+}
+function setFlowUI(){
+  const f=$('a-file');$('a-live').hidden=flow.step!=='qr';
+  if(flow.step==='qr'){$('a-step').textContent=(flow.type==='in'?'Ирэх':'Явах')+': 1/2 QR код уншуулах';$('a-camtxt').textContent='QR кодын зураг авах';$('a-camsub').textContent='Үүдэнд наасан кодыг дэлгэцэнд багтаан зураг дарна';f.setAttribute('capture','environment')}
+  else{$('a-step').textContent=(flow.type==='in'?'Ирэх':'Явах')+': 2/2 Өөрийн зураг';$('a-camtxt').textContent='Өөрийнхөө зургийг авах';$('a-camsub').textContent='Урд камераар нүүрээ тод харагдуулна';f.setAttribute('capture','user')}
+}
+$('a-in').onclick=()=>startFlow('in');$('a-out').onclick=()=>startFlow('out');
+$('a-cancel').onclick=()=>{flow=null;$('a-flow').hidden=true};
+async function selfieData(file){
+  const bmp=await createImageBitmap(file);const sc=Math.min(1,360/Math.max(bmp.width,bmp.height));
+  const c=document.createElement('canvas');c.width=Math.round(bmp.width*sc);c.height=Math.round(bmp.height*sc);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  return c.toDataURL('image/jpeg',0.6);
+}
+function qrGot(code){
+  if(!flow)return;if(code)code=normCode(code);
+  if(!code){msg('a-msg','QR код уншигдсангүй. Дахин оролдоно уу.','err');return}
+  const pt=points().find(p=>p.qr===code);
+  if(!pt){msg('a-msg','Энэ QR код таарахгүй байна. Ажлын байрны кодыг уншуулна уу.','err');return}
+  flow.step='self';flow.qrAt=Date.now();flow.loc=pt.name;msg('a-msg','QR код зөв байна: '+pt.name,'ok');setFlowUI();
+}
+$('a-live').onclick=async()=>{const c=await liveScan();if(c)qrGot(c)};
+$('a-file').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f||!flow)return;
+  if(flow.step==='qr'){
+    msg('a-msg','QR код уншиж байна…');
+    let code=null;try{code=await decode(f)}catch{}
+    qrGot(code);return;
+  }
+  try{
+    const photo=await selfieData(f);$('a-prev').src=photo;$('a-prev').hidden=false;
+    const e2=emps.get(myEmp)||{};const now=Date.now();const day=dkey();
+    const id=`${day}_${segSafe(myEmp)}_${flow.type}`;
+    msg('a-msg','Хадгалж байна…');
+    await db.doc('att/'+id).set({day,emp:myEmp,name:e2.name||'',uid:me,type:flow.type,t:now,qrAt:flow.qrAt,loc:flow.loc||'',photo,done:{}});
+    msg('a-msg',(flow.type==='in'?'Ирснийг ':'Явсныг ')+hm(now)+' цагт'+(flow.loc?' «'+flow.loc+'»-д':'')+' бүртгэлээ.','ok');
+    flow=null;setTimeout(()=>{$('a-flow').hidden=true},1500);
+  }catch(err){msg('a-msg','Хадгалж чадсангүй ('+(err.code||err)+')','err')}
+};
+
+/* ----- attendance admin ----- */
+function subAd(){
+  if(unsubAd)unsubAd();const day=$('ad-date').value.replace(/-/g,'');
+  unsubAd=db.collection('att').where('day','==',day).onSnapshot(s=>{adDay=new Map();for(const d of s.docs){const v=d.data();const o=adDay.get(v.emp)||{};o[v.type]=v;adDay.set(v.emp,o)}renderAdDay()},e=>msg('ad-msg','Ирц уншиж чадсангүй ('+e.code+')','err'));
+}
+$('ad-date').onchange=subAd;
+function late(t,hhmm,after){if(!hhmm||!t)return'';const[h,m]=hhmm.split(':').map(Number);const d=new Date(t);const mins=d.getHours()*60+d.getMinutes()-(h*60+m);return after?(mins<0?` <span class="neg">${-mins} мин эрт</span>`:''):(mins>0?` <span class="neg">${mins} мин хоцорсон</span>`:'')}
+function renderAdDay(){
+  if(!isAdmin)return;
+  const ids=new Set([...emps.keys(),...adDay.keys()]);
+  const cell=(r,start,after)=>r?`<div style="display:flex;gap:8px;align-items:center"><img src="${r.photo&&String(r.photo).startsWith('data:image/')?esc(r.photo):''}" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:8px"><span>${hm(r.t)}${late(r.t,start,after)}${r.loc?`<br><small class="note">${esc(r.loc)}</small>`:''}</span></div>`:'—';
+  const prog=(r,items)=>{if(!r)return'';const d=r.done||{};const n=(items||[]).filter((_,j)=>d[j]).length;return `${n}/${(items||[]).length}`};
+  $('ad-rows').innerHTML=[...ids].map(id=>{const e=emps.get(id)||{name:(adDay.get(id)?.in||adDay.get(id)?.out||{}).name||'Хасагдсан ажилтан'};const r=adDay.get(id)||{};return `<tr><td>${esc(e.name)}<br><small class="note">${esc(e.role||'')}</small></td><td>${cell(r.in,r.in&&schedFor(e,r.in.t).s,false)}</td><td>${cell(r.out,r.out&&schedFor(e,r.out.t).e,true)}</td><td class="n">${prog(r.in,e.am)}</td><td class="n">${prog(r.out,e.pm)}</td></tr>`}).join('')||'<tr><td colspan="5" class="note">Ажилтан алга.</td></tr>';
+}
+const DAYS=['Ням','Даваа','Мягмар','Лхагва','Пүрэв','Баасан','Бямба'];const ORDER=[1,2,3,4,5,6,0];
+function schedFor(e,t){const d=new Date(t).getDay();const x=(e.sched||{})[d];if(x)return{s:x.off?'':x.s||'',e:x.off?'':x.e||'',off:!!x.off};return{s:e.start||'',e:e.end||'',off:false}}
+function renderSched(e){$('ad-sched').innerHTML=ORDER.map(d=>{const x=schedFor(e,new Date(2024,0,7+d));return `<tr><td>${DAYS[d]}</td><td><input type="time" id="sd-s${d}" value="${esc(x.s)}" aria-label="${DAYS[d]} ирэх"></td><td><input type="time" id="sd-e${d}" value="${esc(x.e)}" aria-label="${DAYS[d]} тарах"></td><td><input type="checkbox" id="sd-o${d}" ${x.off?'checked':''} aria-label="${DAYS[d]} амралт"></td></tr>`}).join('')}
+function readSched(){const o={};for(const d of ORDER)o[d]={s:$('sd-s'+d).value,e:$('sd-e'+d).value,off:$('sd-o'+d).checked};return o}
+$('ad-copy').onclick=()=>{for(const d of [2,3,4,5]){$('sd-s'+d).value=$('sd-s1').value;$('sd-e'+d).value=$('sd-e1').value;$('sd-o'+d).checked=$('sd-o1').checked}};
+renderSched({});
+function renderAdEmp(){
+  if(!isAdmin)return;const cur=$('ad-emp').value;
+  $('ad-emp').innerHTML='<option value="">+ Шинэ ажилтан нэмэх</option>'+[...emps.entries()].map(([k,v])=>`<option value="${esc(k)}">${esc(v.name)}</option>`).join('');
+  if(emps.has(cur))$('ad-emp').value=cur;
+}
+$('ad-emp').onchange=async()=>{const id=$('ad-emp').value;$('ad-pin').value='';if(id){try{const p=await db.doc('pins/'+id).get();$('ad-pin').value=p.exists?p.data().pin:''}catch{}}const e=emps.get($('ad-emp').value)||{};$('ad-name').value=e.name||'';$('ad-role').value=e.role||'';renderSched(e);$('ad-am').value=(e.am||[]).join('\n');$('ad-pm').value=(e.pm||[]).join('\n');msg('ad-emsg','')};
+$('ad-pingen').onclick=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);$('ad-pin').value=String(100000+a[0]%900000)};
+$('ad-save').onclick=async()=>{
+  const name=$('ad-name').value.trim();if(!name){msg('ad-emsg','Нэрээ бичнэ үү.','err');return}
+  const id=$('ad-emp').value||('e'+Date.now().toString(36));
+  const pin=$('ad-pin').value.trim();if(pin&&!/^\d{4,12}$/.test(pin)){msg('ad-emsg','PIN код 4–12 оронтой тоо байна.','err');return}
+  if(!$('ad-emp').value&&!pin){msg('ad-emsg','Шинэ ажилтанд PIN код өгнө үү.','err');return}
+  try{if(pin)await db.doc('pins/'+id).set({pin});await db.doc('emps/'+id).set({name,role:$('ad-role').value.trim(),sched:readSched(),am:lines($('ad-am').value),pm:lines($('ad-pm').value)});$('ad-emp').value=id;renderAdEmp();$('ad-emp').value=id;msg('ad-emsg','Хадгаллаа.','ok')}
+  catch(e){msg('ad-emsg','Хадгалж чадсангүй ('+e.code+')','err')}
+};
+let empDelArm=0;
+$('ad-del').onclick=async()=>{
+  const id=$('ad-emp').value;if(!id)return;
+  if(Date.now()-empDelArm>5000){empDelArm=Date.now();msg('ad-emsg','Дахин дарвал ажилтан хасагдана. Өмнөх ирцийн бүртгэл хэвээр үлдэнэ.','err');return}
+  try{await db.doc('emps/'+id).delete();try{await db.doc('pins/'+id).delete()}catch{}$('ad-emp').value='';$('ad-emp').onchange();msg('ad-emsg','Хаслаа.','ok')}catch(e){msg('ad-emsg','Алдаа ('+e.code+')','err')}
+};
+function loadQR(){return qrLib||(qrLib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';s.onload=()=>ok(window.qrcode);s.onerror=no;document.head.appendChild(s)}))}
+const points=()=>attCfg?.points||(attCfg?.qr?[{id:'main',name:'Үндсэн',qr:attCfg.qr}]:[]);
+const newCode=()=>{const a=new Uint8Array(12);crypto.getRandomValues(a);return 'KT-IRTS-'+[...a].map(b=>b.toString(16).padStart(2,'0')).join('')};
+async function savePoints(list,okText){try{await db.doc('attcfg/main').set({points:list,at:Date.now()});msg('ad-qmsg',okText,'ok')}catch(e){msg('ad-qmsg','Алдаа ('+e.code+')','err')}}
+async function drawQR(){
+  if(!isAdmin)return;const P=points();
+  $('ad-points').innerHTML=P.length?P.map(p=>`<div class="box" data-p="${esc(p.id)}" style="margin:10px 0"><h3>${esc(p.name)}</h3><canvas width="320" height="360" style="background:#fff;border-radius:8px;max-width:100%"></canvas><div class="row" style="margin-top:8px"><button class="pri" data-a="dl">PNG татах</button><button data-a="new">Шинэ код</button><button data-a="del">Хасах</button></div></div>`).join(''):'<p class="note">Байршил алга. Доороос нэмнэ үү.</p>';
+  let Q;try{Q=await loadQR()}catch{msg('ad-qmsg','QR зурах сан ачаалсангүй.','err');return}
+  for(const p of P){
+    const c=$('ad-points').querySelector(`[data-p="${CSS.escape(p.id)}"] canvas`);if(!c)continue;const g=c.getContext('2d');
+    g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+    const q=Q(0,'M');q.addData(qrText(p));q.make();const n=q.getModuleCount(),s=Math.floor(300/(n+8)),o=Math.floor((320-s*n)/2);
+    g.fillStyle='#000';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect(o+k*s,o+r*s,s,s);
+    g.font='bold 22px sans-serif';g.textAlign='center';g.fillText('Ирц: '+p.name,160,345);
+  }
+}
+const arm={};
+$('ad-points').onclick=async e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;const id=b.closest('[data-p]').dataset.p;const P=points().map(x=>({...x}));const p=P.find(x=>x.id===id);if(!p)return;
+  const act=b.dataset.a;
+  if(act==='dl'){b.closest('[data-p]').querySelector('canvas').toBlob(bl=>{dlBlob(`Ирц_QR_${p.name}.png`,bl);msg('ad-qmsg','Татлаа.','ok')},'image/png');return}
+  const k=act+id;if(Date.now()-(arm[k]||0)>5000){arm[k]=Date.now();msg('ad-qmsg',act==='new'?`«${p.name}»-ийн хуучин хэвлэсэн код ажиллахаа болино. Дахин дарж баталгаажуулна уу.`:`«${p.name}» байршлыг хасах уу? Дахин дарж баталгаажуулна уу. Өмнөх ирц хэвээр үлдэнэ.`,'err');return}
+  if(act==='new'){p.qr=newCode();await savePoints(P,'Шинэ код үүслээ. Хэвлээд хуучнаа солино уу.')}
+  else await savePoints(P.filter(x=>x.id!==id),'Хаслаа.');
+};
+$('ad-padd').onclick=async()=>{
+  const name=$('ad-pname').value.trim();if(!name){msg('ad-qmsg','Байршлын нэрээ бичнэ үү.','err');return}
+  const P=points();if(P.length>=10){msg('ad-qmsg','Хамгийн ихдээ 10 байршил.','err');return}
+  await savePoints([...P,{id:'p'+Date.now().toString(36),name,qr:newCode()}],`«${name}» нэмэгдлээ. QR кодыг нь татаж хэвлэнэ үү.`);$('ad-pname').value='';
+};
+$('ad-xls').onclick=async()=>{
+  const v=$('ad-date').value;if(!v)return;const ym=v.slice(0,7).replace('-','');
+  msg('ad-msg','Сарын ирц уншиж байна…');
+  try{
+    const s=await db.collection('att').where('day','>=',ym+'01').where('day','<=',ym+'31').get();
+    const m=new Map();for(const d of s.docs){const r=d.data();const k=r.day+'|'+r.emp;const o=m.get(k)||{day:r.day,emp:r.emp,name:r.name};o[r.type]=r;m.set(k,o)}
+    const rows=[['Огноо','Ажилтан','Албан тушаал','Ирсэн','Ирсэн байршил','Явсан','Явсан байршил','Ажилласан цаг','Хоцролт (мин)','Өглөөний чеклист','Оройн чеклист']];
+    for(const o of [...m.values()].sort((a,b)=>a.day.localeCompare(b.day)||String(a.name).localeCompare(String(b.name)))){
+      const e=emps.get(o.emp)||{};const hrs=o.in&&o.out?Math.round((o.out.t-o.in.t)/36e5*100)/100:'';
+      let lt='';const ss=o.in&&schedFor(e,o.in.t).s;if(ss){const[h,mm]=ss.split(':').map(Number);const d=new Date(o.in.t);lt=Math.max(0,d.getHours()*60+d.getMinutes()-(h*60+mm))}
+      const pr=(r,it)=>r?`${(it||[]).filter((_,j)=>(r.done||{})[j]).length}/${(it||[]).length}`:'';
+      rows.push([dlabel(o.day),e.name||o.name,e.role||'',o.in?hm(o.in.t):'',o.in?.loc||'',o.out?hm(o.out.t):'',o.out?.loc||'',hrs,lt,pr(o.in,e.am),pr(o.out,e.pm)]);
+    }
+    const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Ирц');
+    await saveFile(`Ирц_${ym}.xlsx`,wb);msg('ad-msg','');
+  }catch(e){msg('ad-msg','Алдаа ('+(e.code||e)+')','err')}
+};
+
+gate('wait');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,64 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ЭНД өөрийн Google имэйлээ бичнэ (удирдагч):
+    function adminEmail() { return 'ТАНЫ_GMAIL@gmail.com'; }
+
+    function signedIn() { return request.auth != null; }
+    function isAdmin() {
+      return signedIn() && request.auth.token.email == adminEmail()
+        && request.auth.token.email_verified == true;
+    }
+    function devPath() { return /databases/$(database)/documents/devices/$(request.auth.uid); }
+    function isDev() {
+      return signedIn() && exists(devPath())
+        && exists(/databases/$(database)/documents/emps/$(get(devPath()).data.emp));
+    }
+    function devEmp() { return get(devPath()).data.emp; }
+    function member() { return isAdmin() || isDev(); }
+
+    match /adminmeta/{x} { allow read: if isAdmin(); allow write: if false; }
+    match /pins/{emp} { allow read, write: if isAdmin(); }
+
+    // Ажилтан нэрээ сонгоод PIN-ээр нэвтрэх
+    match /devices/{uid} {
+      allow read: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['emp', 'pin', 'at'])
+        && request.resource.data.pin is string
+        && exists(/databases/$(database)/documents/pins/$(request.resource.data.emp))
+        && get(/databases/$(database)/documents/pins/$(request.resource.data.emp)).data.pin == request.resource.data.pin;
+      allow delete: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow update: if false;
+    }
+
+    match /emps/{e} { allow read: if signedIn(); allow write: if isAdmin(); }
+    match /sessions/{x} { allow read: if member(); allow write: if isAdmin(); }
+    match /items/{x} { allow read: if member(); allow write: if isAdmin(); }
+    match /attcfg/{x} { allow read: if member(); allow write: if isAdmin(); }
+
+    // Тооллого: хүн бүр зөвхөн өөрийн бичлэгийг засна
+    match /counts/{id} {
+      allow read: if member();
+      allow create: if member() && request.resource.data.uid == request.auth.uid
+        && id == request.resource.data.sid + '__' + request.auth.uid;
+      allow update: if member() && resource.data.uid == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.sid == resource.data.sid;
+      allow delete: if isAdmin();
+    }
+
+    // Ирц: ажилтан зөвхөн өөрийнхөө ирцийг бүртгэнэ, цагийг нь засаж чадахгүй
+    match /att/{id} {
+      allow read: if isAdmin() || (isDev() && resource.data.emp == devEmp());
+      allow create: if isAdmin() || (isDev() && request.resource.data.emp == devEmp()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.t is number
+        && request.resource.data.t > request.time.toMillis() - 600000
+        && request.resource.data.t < request.time.toMillis() + 600000);
+      allow update: if isAdmin() || (isDev() && resource.data.emp == devEmp()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['done', 'dt']));
+      allow delete: if isAdmin();
+    }
+  }
+}
