@@ -182,6 +182,7 @@ button.cam{background:var(--ink);color:var(--bg);border:0;border-radius:16px;fon
         <div id="a-msg"></div>
         <button id="a-cancel" style="margin-top:8px">Болих</button>
       </div>
+      <div id="a-memo"></div>
       <div id="a-lists"></div>
       <div class="box" id="a-swap" style="margin-top:14px">
         <h3>Ээлж солих / орлох</h3>
@@ -207,6 +208,14 @@ button.cam{background:var(--ink);color:var(--bg);border:0;border-radius:16px;fon
     <div class="box">
       <h3>Ээлж солилцсон бүртгэл</h3>
       <div id="ad-swaps" class="note">—</div>
+    </div>
+    <div class="box">
+      <h3>Ажлын чиглэлийн санамж</h3>
+      <p class="note">Чиглэл бүрт ерөнхий санамж бичнэ. Ажилтан дээр аль санамжийг харуулахаа сонгоно. Нэр нь «Ирэхдээ сонгох үүрэг»-тэй ижил санамж тухайн үүргийг сонгосон өдөр автоматаар харагдана.</p>
+      <div id="mm-list"></div>
+      <button type="button" id="mm-add" style="margin-top:8px">+ Шинэ санамж</button>
+      <button type="button" class="acc" id="mm-save" style="margin-top:8px">Санамжуудыг хадгалах</button>
+      <div id="mm-msg"></div>
     </div>
     <div class="box">
       <h3>Ээлжийн загвар (эхлэх, дуусах цаг)</h3>
@@ -241,6 +250,7 @@ button.cam{background:var(--ink);color:var(--bg);border:0;border-radius:16px;fon
         <p class="note" id="ad-rprev"></p>
       </div>
       <label for="ad-duties">Ирэхдээ сонгох үүрэг (мөр бүрт нэг, хэрэггүй бол хоосон)</label><textarea id="ad-duties" rows="3" placeholder="Цэвэрлэгээ хариуцах&#10;Заалны дотор тал хариуцах"></textarea>
+      <label>Харагдах санамж</label><div id="ad-memos" class="row" style="flex-wrap:wrap"></div>
       <label for="ad-am">Өглөө хийх ажил, чеклист (мөр бүрт нэг)</label><textarea id="ad-am" rows="6"></textarea>
       <label for="ad-pm">Орой явахаас өмнө шалгах зүйлс (мөр бүрт нэг)</label><textarea id="ad-pm" rows="6"></textarea>
       <div class="row" style="margin-top:10px"><button class="acc" id="ad-save">Хадгалах</button><button id="ad-del">Ажилтныг хасах</button></div>
@@ -719,6 +729,7 @@ function attInit(){
   db.doc('attcfg/main').onSnapshot(s=>{attCfg=s.exists?s.data():null;drawQR();if(myEmp&&emps.size)renderMe()},()=>{});
   $('a-admin').hidden=!isAdmin;
   subSwaps();
+  db.doc('attcfg/memos').onSnapshot(s=>{if(!s.exists&&isAdmin){db.doc('attcfg/memos').set({list:DEF_MEMOS,at:Date.now()}).catch(()=>{})}memos=s.exists&&Array.isArray(s.data().list)?s.data().list:DEF_MEMOS.map(x=>({...x}));renderMemos();renderEmpMemos(emps.get($('ad-emp').value)||{});if(myEmp&&emps.size)renderMe()},()=>{});
   db.doc('attcfg/shifts').onSnapshot(s=>{if(!s.exists&&isAdmin){db.doc('attcfg/shifts').set({list:DEF_SHIFTS,at:Date.now()}).catch(()=>{});}shifts=s.exists&&Array.isArray(s.data().list)?s.data().list:DEF_SHIFTS.map(x=>({...x}));renderShifts();renderShiftSel();if(myEmp&&emps.size)renderMe();renderSwap();renderAdDay()},()=>{shifts=DEF_SHIFTS.map(x=>({...x}));renderShifts();renderShiftSel()});
   if(isAdmin){$('ad-date').value=dlabel(dkey());subAd()}
 }
@@ -767,6 +778,8 @@ function renderMe(){
   if(o)h+=checklist('out','Явахаас өмнө шалгах',e.pm||[],o);
   else if(i&&(e.pm||[]).length)h+=`<p class="note">Явахдаа «Явлаа» дармагц оройн чеклист гарч ирнэ.</p>`;
   $('a-lists').innerHTML=h;
+  const mm=memos.filter(m=>(e.memos||[]).includes(m.id)||(i&&i.duty&&m.name===i.duty));
+  $('a-memo').innerHTML=mm.length?`<div class="box" style="margin-top:12px"><h3>Санамж</h3>${mm.map(m=>`<p style="margin:6px 0 2px"><b>${esc(m.name)}</b></p>${lines(m.text).map(t=>`<div style="margin:2px 0">• ${esc(t)}</div>`).join('')}`).join('')}</div>`:'';
   tryHash();
 }
 function checklist(type,title,items,rec){
@@ -904,6 +917,19 @@ $('sh-list').addEventListener('change',ev=>{if(ev.target.dataset.k==='type'){shi
 $('sh-list').addEventListener('click',ev=>{const b=ev.target.closest('[data-shdel]');if(!b)return;shifts=readShifts();const x=shifts[+b.dataset.shdel];if([...emps.values()].some(e=>e.shift===x.id)){msg('sh-msg','Энэ загварт ажилтан хамаарч байна. Эхлээд ажилтнуудыг өөр загварт шилжүүлнэ үү.','err');return}shifts.splice(+b.dataset.shdel,1);renderShifts()});
 $('sh-add').onclick=()=>{shifts=readShifts();shifts.push({id:'s'+Date.now().toString(36),name:'Шинэ загвар',type:'week',on:1,off:1,s:'09:00',e:'18:00',days:[1,2,3,4,5]});renderShifts()};
 $('sh-save').onclick=async()=>{const l=readShifts();if(l.some(x=>!x.name||!x.s||!x.e)){msg('sh-msg','Нэр, эхлэх, дуусах цагийг бөглөнө үү.','err');return}try{await db.doc('attcfg/shifts').set({list:l,at:Date.now()});msg('sh-msg','Хадгаллаа. Хуваарь шинэчлэгдлээ.','ok')}catch(e){msg('sh-msg','Алдаа ('+(e.code||e)+')','err')}};
+let memos=[];
+const DEF_MEMOS=[
+{id:'m_cash',name:'Кассчин',text:'Ээлж эхлэхэд кассын үлдэгдлийг тоолж тэмдэглэнэ\nБараа бүрийг уншуулж, үнэ таарч байгааг шалгана\nТөлбөр бүрт И-баримт заавал олгоно\nБэлэн мөнгийг шалгаж авна, сэжигтэй мөнгө авахгүй\nХудалдан авагчтай эелдэг харьцана\nҮнэ, шошгоны зөрүү харвал эрхлэгчид мэдэгдэнэ\nЭэлж дуусахад касс тоолж, тайлангаа хүлээлгэн өгнө'},
+{id:'m_clean',name:'Үйлчлэгч',text:'Хариуцсан талбай, ариун цэврийн өрөөг хуваарийн дагуу цэвэрлэнэ\nХогийг ангилж, тогтоосон газар хаяна\nЦэвэрлэгээний бодисыг зориулалтаар нь, хэмнэж хэрэглэнэ\nБээлий, хамгаалах хэрэгслээ заавал хэрэглэнэ\nЭвдрэл, хальтиргаа, аюул харвал удирдлагад даруй мэдэгдэнэ'},
+{id:'m_hotel',name:'Буудал хариуцсан ажилтан',text:'Зочин бүрийг журмын дагуу бүртгэнэ\nТөлбөр бүрт баримт олгож, өдрийн орлогоо тайлагнана\nӨрөөний бэлэн байдал, цэвэрлэгээг шалгана\nЗочны санал, гомдлыг шуурхай шийднэ\nГалын болон аюулгүй ажиллагааны журмыг мөрдүүлнэ'},
+{id:'m_d_clean',name:'Цэвэрлэгээ хариуцах',text:'Шал, тавиур, орц, ариун цэврийн өрөөг цэвэрлэнэ\nХогийн савыг цагт нь хоосолно\nНойтон шалан дээр анхааруулах тэмдэг тавина'},
+{id:'m_d_hall',name:'Заалны дотор тал хариуцах',text:'Тавиурын барааг нөхөж, урд тал руу нь эгнүүлнэ\nҮнийн шошго байгаа эсэх, зөв эсэхийг шалгана\nХугацаа дөхсөн, гэмтэлтэй барааг ялгаж мэдэгдэнэ\nХудалдан авагчид бараа олоход тусална'}];
+function renderEmpMemos(e){$('ad-memos').innerHTML=memos.length?memos.map(m=>`<label class="chk" style="flex:none"><input type="checkbox" value="${esc(m.id)}" ${(e.memos||[]).includes(m.id)?'checked':''}> ${esc(m.name)}</label>`).join(''):'<span class="note">Санамж алга.</span>'}
+function renderMemos(){if(!isAdmin)return;$('mm-list').innerHTML=memos.map((m,i)=>`<div class="box" data-mi="${i}" style="margin:8px 0"><div class="row"><input data-k="name" value="${esc(m.name)}" aria-label="Чиглэлийн нэр"><button type="button" data-mmdel="${i}" style="flex:none">Хасах</button></div><textarea data-k="text" rows="5" style="margin-top:6px" aria-label="Санамж">${esc(m.text)}</textarea></div>`).join('')||'<p class="note">Санамж алга.</p>'}
+function readMemos(){return [...$('mm-list').querySelectorAll('[data-mi]')].map(b=>({...memos[+b.dataset.mi],name:b.querySelector('[data-k=name]').value.trim(),text:b.querySelector('[data-k=text]').value}))}
+$('mm-list').addEventListener('click',ev=>{const b=ev.target.closest('[data-mmdel]');if(!b)return;memos=readMemos();memos.splice(+b.dataset.mmdel,1);renderMemos()});
+$('mm-add').onclick=()=>{memos=readMemos();memos.push({id:'m'+Date.now().toString(36),name:'',text:''});renderMemos()};
+$('mm-save').onclick=async()=>{const l=readMemos();if(l.some(x=>!x.name)){msg('mm-msg','Чиглэлийн нэрийг бөглөнө үү.','err');return}try{await db.doc('attcfg/memos').set({list:l,at:Date.now()});msg('mm-msg','Хадгаллаа.','ok')}catch(e){msg('mm-msg','Алдаа ('+(e.code||e)+')','err')}};
 function setMode(m){$('ad-mode').value=m;$('ad-wk').hidden=m==='rot';$('ad-rt').hidden=m!=='rot';rotPrev()}
 function rotPrev(){const v=$('ad-rfrom').value;if(!v){$('ad-rprev').textContent='Эхний ажлын өдрөө сонгоно уу.';return}const tp=shiftT($('ad-shift').value);const r={from:v,on:tp?tp.on:$('ad-ron').value,off:tp?tp.off:$('ad-roff').value};const t0=new Date();const out=[];for(let i=0;i<10;i++){const d=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+i);out.push(`${d.getMonth()+1}/${d.getDate()} ${rotWork(r,d)?'ажил':'амралт'}`)}$('ad-rprev').textContent='Ойрын 10 хоног: '+out.join(', ')}
 function renderMode(e){const r=e.rot||{};$('ad-ron').value=r.on||1;$('ad-roff').value=r.off||1;$('ad-rfrom').value=r.from||'';if(e.mode==='rot'){$('ad-gs').value=r.s||'09:00';$('ad-ge').value=r.e||'22:00'}setMode(e.mode==='rot'?'rot':'week');$('ad-shift').value=e.shift&&shiftT(e.shift)?e.shift:'';shiftUI()}
@@ -919,7 +945,7 @@ function renderAdEmp(){
   $('ad-emp').innerHTML='<option value="">+ Шинэ ажилтан нэмэх</option>'+[...emps.entries()].map(([k,v])=>`<option value="${esc(k)}">${esc(v.name)}</option>`).join('');
   if(emps.has(cur))$('ad-emp').value=cur;
 }
-$('ad-emp').onchange=async()=>{const id=$('ad-emp').value;$('ad-pin').value='';if(id){try{const p=await db.doc('pins/'+id).get();$('ad-pin').value=p.exists?p.data().pin:''}catch{}}const e=emps.get($('ad-emp').value)||{};$('ad-name').value=e.name||'';$('ad-role').value=e.role||'';renderSched(e);renderMode(e);$('ad-duties').value=(e.duties||[]).join('\n');$('ad-am').value=(e.am||[]).join('\n');$('ad-pm').value=(e.pm||[]).join('\n');msg('ad-emsg','')};
+$('ad-emp').onchange=async()=>{const id=$('ad-emp').value;$('ad-pin').value='';if(id){try{const p=await db.doc('pins/'+id).get();$('ad-pin').value=p.exists?p.data().pin:''}catch{}}const e=emps.get($('ad-emp').value)||{};$('ad-name').value=e.name||'';$('ad-role').value=e.role||'';renderSched(e);renderMode(e);$('ad-duties').value=(e.duties||[]).join('\n');renderEmpMemos(e);$('ad-am').value=(e.am||[]).join('\n');$('ad-pm').value=(e.pm||[]).join('\n');msg('ad-emsg','')};
 $('ad-pingen').onclick=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);$('ad-pin').value=String(100000+a[0]%900000)};
 $('ad-save').onclick=async()=>{
   const name=$('ad-name').value.trim();if(!name){msg('ad-emsg','Нэрээ бичнэ үү.','err');return}
@@ -927,7 +953,7 @@ $('ad-save').onclick=async()=>{
   const pin=$('ad-pin').value.trim();if(pin&&!/^\d{4,12}$/.test(pin)){msg('ad-emsg','PIN код 4–12 оронтой тоо байна.','err');return}
   if(!$('ad-emp').value&&!pin){msg('ad-emsg','Шинэ ажилтанд PIN код өгнө үү.','err');return}
   const shift=$('ad-shift').value;const tp=shiftT(shift);const mode=tp?tp.type:($('ad-mode').value==='rot'?'rot':'week');if(mode==='rot'&&!$('ad-rfrom').value){msg('ad-emsg','Ээлжийн эхний ажлын өдрийг сонгоно уу.','err');return}
-  try{if(pin)await db.doc('pins/'+id).set({pin});await db.doc('emps/'+id).set({name,role:$('ad-role').value.trim(),shift:tp?shift:'',mode,rot:mode==='rot'?readRot():null,sched:readSched(),duties:lines($('ad-duties').value),am:lines($('ad-am').value),pm:lines($('ad-pm').value)});$('ad-emp').value=id;renderAdEmp();$('ad-emp').value=id;msg('ad-emsg','Хадгаллаа.','ok')}
+  try{if(pin)await db.doc('pins/'+id).set({pin});await db.doc('emps/'+id).set({name,role:$('ad-role').value.trim(),shift:tp?shift:'',mode,rot:mode==='rot'?readRot():null,sched:readSched(),duties:lines($('ad-duties').value),memos:[...$('ad-memos').querySelectorAll('input:checked')].map(c=>c.value),am:lines($('ad-am').value),pm:lines($('ad-pm').value)});$('ad-emp').value=id;renderAdEmp();$('ad-emp').value=id;msg('ad-emsg','Хадгаллаа.','ok')}
   catch(e){msg('ad-emsg','Хадгалж чадсангүй ('+e.code+')','err')}
 };
 let empDelArm=0;
