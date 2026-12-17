@@ -3,30 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#a9c9bc" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#6f9e8f" media="(prefers-color-scheme: dark)">
 <title>Тооллого</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Sofia+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#120d0b);--ink:light-dark(#111,#f3eeea);--mut:light-dark(#5d5753,#b5aca6);--line:light-dark(#e4dfdb,#33292a);--card:light-dark(#f6f3f1,#1d1614);--acc:#ff4a1c;--acc2:light-dark(#d93a10,#ff6a42);--ok:light-dark(#11743f,#4cd187);--bad:light-dark(#c4210b,#ff7b5c)}
+:root{color-scheme:light dark;--bg:light-dark(#f7f6f2,#151b1a);--ink:light-dark(#2b3a38,#e4ebe8);--mut:light-dark(#66736f,#9fb0ab);--line:light-dark(#dfe4df,#2b3633);--card:light-dark(#eef2ee,#1d2624);--acc:light-dark(#a9c9bc,#6f9e8f);--acc2:light-dark(#5f8f80,#8dbcad);--hd:#1f2d2b;--ok:light-dark(#2f7a55,#7cc9a0);--bad:light-dark(#b0503b,#e39a86)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+input[type=checkbox]{accent-color:var(--acc2)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Sofia Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,.big{font-family:"Sofia Sans Condensed","Sofia Sans",sans-serif;font-weight:800;line-height:1.05;margin:0}
-header{background:var(--acc);color:#120d0b;padding:14px 16px 0}
+header{background:var(--acc);color:var(--hd);padding:14px 16px 0}
 header .top{display:flex;align-items:center;gap:12px;max-width:900px;margin:0 auto}
 header h1{font-size:34px;flex:1}
 header .who{font-size:14px;text-align:right}
 #sessbar{max-width:900px;margin:6px auto 0;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-#sessbar select{font:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:0;background:#fff;color:#111;max-width:100%}
+#sessbar select{font:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:0;background:#fbfbf8;color:#1f2d2b;max-width:100%}
 nav{display:flex;max-width:900px;margin:10px auto 0}
-nav button{flex:1;font:700 16px "Sofia Sans",sans-serif;background:none;border:0;color:#120d0b;padding:12px 4px;border-bottom:4px solid transparent;min-height:48px;cursor:pointer}
-nav button[aria-selected=true]{border-color:#120d0b}
+nav button{flex:1;font:700 16px "Sofia Sans",sans-serif;background:none;border:0;color:var(--hd);padding:12px 4px;border-bottom:4px solid transparent;min-height:48px;cursor:pointer}
+nav button[aria-selected=true]{border-color:var(--hd)}
 main{max-width:900px;margin:0 auto;padding:16px}
 [hidden]{display:none!important}
-button,.btn{font:700 17px "Sofia Sans",sans-serif;min-height:48px;padding:10px 16px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button,.btn{font:700 17px "Sofia Sans",sans-serif;min-height:48px;padding:10px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 button.pri{background:var(--ink);color:var(--bg)}
-button.acc{background:var(--acc);border-color:var(--acc);color:#120d0b}
+button.acc{background:var(--acc);border-color:var(--acc);color:var(--hd)}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 textarea{font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
@@ -42,7 +44,7 @@ label{font-weight:600;font-size:14px;color:var(--mut);display:block;margin:12px 
 .find{display:flex;gap:8px;margin-top:12px}.find input{flex:1}.find button{flex:none}
 .msg{margin:10px 0;padding:10px 12px;border-radius:10px;background:var(--card);font-weight:600}
 .msg.err{color:var(--bad)}.msg.ok{color:var(--ok)}
-#item{margin-top:16px;border:3px solid var(--ink);border-radius:16px;padding:16px}
+#item{margin-top:16px;border:2px solid var(--acc);border-radius:16px;padding:16px}
 #item h2{font-size:28px}
 .meta{color:var(--mut);font-size:14px;margin:4px 0 12px;overflow-wrap:anywhere}
 .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
@@ -59,7 +61,7 @@ label{font-weight:600;font-size:14px;color:var(--mut);display:block;margin:12px 
 .pick li:hover{background:var(--card)}
 .pick small{display:block;color:var(--mut)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
-.kpis div{border-top:4px solid var(--ink);padding-top:6px}
+.kpis div{border-top:4px solid var(--acc);padding-top:6px}
 .kpis b{font:800 30px "Sofia Sans Condensed",sans-serif;display:block}
 .kpis span{font-size:13px;color:var(--mut)}
 .bar{height:14px;background:var(--card);border-radius:7px;overflow:hidden;margin:4px 0 14px}
@@ -85,7 +87,7 @@ button.cam{background:var(--ink);color:var(--bg);border:0;border-radius:16px;fon
 </head>
 <body>
 <header>
-  <div class="top"><h1>Тооллого</h1><div class="who"><span id="who">Холбогдож байна…</span><br><button id="logout" hidden style="min-height:32px;padding:2px 10px;font-size:13px;border-color:#120d0b;background:transparent;color:#120d0b">Гарах</button></div></div>
+  <div class="top"><h1>Тооллого</h1><div class="who"><span id="who">Холбогдож байна…</span><br><button id="logout" hidden style="min-height:32px;padding:2px 10px;font-size:13px;border-color:#1f2d2b;background:transparent;color:#1f2d2b">Гарах</button></div></div>
   <div id="sessbar"><span>Тооллого:</span><select id="sess" aria-label="Тооллого сонгох"><option value="">— байхгүй —</option></select><span id="sessinfo"></span></div>
   <nav role="tablist" id="nav">
     <button role="tab" id="t-scan" aria-selected="true">Уншуулах</button>
@@ -308,7 +310,7 @@ button.cam{background:var(--ink);color:var(--bg);border:0;border-radius:16px;fon
 </main>
 <div id="scanov" hidden style="position:fixed;inset:0;background:#000;z-index:50;display:flex;flex-direction:column">
   <video id="scanvid" playsinline muted style="flex:1;width:100%;object-fit:cover;min-height:0"></video>
-  <div style="position:absolute;left:10%;right:10%;top:38%;height:24%;border:3px solid #ff4a1c;border-radius:12px;pointer-events:none"></div>
+  <div style="position:absolute;left:10%;right:10%;top:38%;height:24%;border:3px solid #a9c9bc;border-radius:12px;pointer-events:none"></div>
   <p id="scantxt" style="color:#fff;text-align:center;margin:8px">Кодыг хүрээнд багтаана уу</p>
   <button id="scanclose" style="margin:10px;background:#fff;color:#111">Хаах</button>
 </div>
