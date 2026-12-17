@@ -169,6 +169,7 @@ button.cam{background:var(--ink);color:var(--bg);border:0;border-radius:16px;fon
         <button class="acc" id="a-in">Ирлээ</button>
         <button class="pri" id="a-out">Явлаа</button>
       </div>
+      <p class="note" id="a-hint" style="margin:6px 0 0"></p>
       <div class="box" id="a-flow" hidden>
         <h3 id="a-step"></h3>
         <div id="a-dutybox" hidden><p class="note" style="margin:0 0 6px">Өнөөдөр юу хариуцах вэ? (заавал сонгоно)</p><div id="a-duty" class="row" style="flex-wrap:wrap;margin-bottom:8px"></div></div>
@@ -763,7 +764,7 @@ function tryHash(){
   if(!pt){msg('a-msg','Энэ QR код хүчингүй байна. Удирдагчаас шинэ кодыг асууна уу.','err');return}
   const type=!attToday.get('in')?'in':!attToday.get('out')?'out':'';
   if(!type){msg('a-msg','Өнөөдрийн ирэх, явах бүртгэл аль хэдийн хийгдсэн байна.','ok');return}
-  flow={type,step:'self',qrAt:Date.now(),loc:pt.name};$('a-flow').hidden=false;$('a-prev').hidden=true;setFlowUI();
+  flow={type,step:'self',qrAt:Date.now(),loc:pt.name};$('a-flow').hidden=false;$('a-prev').hidden=true;setFlowUI();$('a-flow').scrollIntoView({behavior:'smooth',block:'start'});
   msg('a-msg',`QR код зөв: ${pt.name}. Одоо өөрийнхөө зургийг авна уу.`,'ok');
 }
 function renderMe(){
@@ -773,6 +774,7 @@ function renderMe(){
   const sc=schedFor(e,Date.now());
   $('a-today').textContent=`Өнөөдөр ${dlabel(dkey())} (${DAYS[new Date().getDay()]}) · Ирсэн: ${i?hm(i.t)+(i.duty?' ('+i.duty+')':''):'—'} · Явсан: ${o?hm(o.t):'—'}`+(sc.off?' · Амралтын өдөр':sc.s?` · Ажлын цаг ${sc.s}–${sc.e||'?'}`:'')+(sc.sw?' · '+sc.sw:'');
   $('a-in').disabled=!!i;$('a-out').disabled=!i||!!o;
+  $('a-hint').textContent=!i?'Ирэхдээ: «Ирлээ» дарах эсвэл үүдний QR кодыг утасны камераар уншуулна → QR код → өөрийн зураг. Ингэснээр ирц баталгаажна.':!o?'Явахдаа: «Явлаа» дарах эсвэл үүдний QR кодыг утасны камераар уншуулна → QR код → өөрийн зураг. Ингэснээр явсан цаг баталгаажна.':'Өнөөдрийн ирэх, явах бүртгэл бүрэн.';
   let h='';
   if(i)h+=checklist('in','Өнөөдрийн ажил, чеклист',e.am||[],i);
   if(o)h+=checklist('out','Явахаас өмнө шалгах',e.pm||[],o);
@@ -795,7 +797,7 @@ $('a-lists').onchange=async e=>{
 };
 function startFlow(type){
   if(!points().length){msg('a-msg','Удирдагч QR код үүсгээгүй байна.','err');return}
-  flow={type,step:'qr'};$('a-flow').hidden=false;$('a-prev').hidden=true;msg('a-msg','');setFlowUI();
+  flow={type,step:'qr'};$('a-flow').hidden=false;$('a-prev').hidden=true;msg('a-msg','');setFlowUI();$('a-flow').scrollIntoView({behavior:'smooth',block:'start'});
 }
 function setFlowUI(){
   const f=$('a-file');const du=(emps.get(myEmp)||{}).duties||[];const showD=flow.type==='in'&&du.length>0;$('a-dutybox').hidden=!showD;
