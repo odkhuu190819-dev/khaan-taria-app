@@ -394,6 +394,7 @@ function startApp(){
   if(started){return}started=true;
   const timer=setTimeout(()=>msg('gmsg','Сантай холбогдож чадахгүй байна. Интернэтээ шалгана уу.','err'),10000);
   $('admonly').hidden=!isAdmin;$('admsess').hidden=!isAdmin;
+  staffTabs();
   attInit();
   db.collection('sessions').onSnapshot(s=>{
     clearTimeout(timer);msg('gmsg','');
@@ -402,8 +403,16 @@ function startApp(){
 }
 function setWho(){$('who').textContent=isAdmin?'Удирдагч':(emps.get(devEmp)?.name||'Ажилтан');myName=isAdmin?'Удирдагч':(emps.get(devEmp)?.name||'')}
 
+function staffTabs(){
+  if(isAdmin){for(const x of ['scan','res','adm'])$('t-'+x).hidden=false;$('sessbar').hidden=false;return}
+  const open=[...sessions.values()].some(v=>v.status!=='closed');
+  $('t-scan').hidden=!open;$('t-res').hidden=!open;$('t-adm').hidden=true;$('sessbar').hidden=!open;
+  const cur=tabs.find(x=>$('t-'+x).getAttribute('aria-selected')==='true');
+  if(!cur||$('t-'+cur).hidden)show('att');
+}
 function renderSess(){
-  const list=[...sessions.entries()].sort((a,b)=>(b[1].created||0)-(a[1].created||0));
+  const list=[...sessions.entries()].filter(([,v])=>isAdmin||v.status!=='closed').sort((a,b)=>(b[1].created||0)-(a[1].created||0));
+  staffTabs();
   let want=sid;
   if(!want){try{want=localStorage.getItem('tl-sid')||''}catch{}}
   if(!sessions.has(want))want=(list.find(([,v])=>v.status!=='closed')||list[0]||[''])[0];
