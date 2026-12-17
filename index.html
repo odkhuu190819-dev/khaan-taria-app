@@ -185,7 +185,8 @@ button.cam{background:var(--ink);color:var(--bg);border:0;border-radius:16px;fon
       </div>
       <div id="a-memo"></div>
       <div id="a-lists"></div>
-      <div class="box" id="a-swap" style="margin-top:14px">
+      <button type="button" id="a-swapbtn" style="margin-top:14px">Ээлж солих хүсэлт</button>
+      <div class="box" id="a-swap" style="margin-top:14px" hidden>
         <h3>Ээлж солих / орлох</h3>
         <p class="note">Ажлын өдрөө сонгоод хамт ажиллагсдаасаа орлох хүсэлт илгээнэ. Тэр хүн зөвшөөрмөгц хуваарь шууд солигдоно. Удирдагч бүртгэлийг нь харна.</p>
         <div id="sw-in"></div>
@@ -734,6 +735,7 @@ let emps=new Map(),attCfg=null,attToday=new Map(),myEmp='',flow=null,qrLib=null,
 const dkey=(d=new Date())=>`${d.getFullYear()}${String(d.getMonth()+1).padStart(2,'0')}${String(d.getDate()).padStart(2,'0')}`;
 const dlabel=k=>`${k.slice(0,4)}-${k.slice(4,6)}-${k.slice(6)}`;
 const lines=t=>String(t||'').split('\n').map(s=>s.trim()).filter(Boolean);
+const CL=a=>{a=a||[];return a.length===1&&/[,;]/.test(a[0])?a[0].split(/[,;]/).map(s=>s.trim()).filter(Boolean):a};
 function attInit(){
   db.collection('emps').onSnapshot(s=>{emps=new Map(s.docs.map(d=>[d.id,{...d.data(),_id:d.id}]));setWho();renderSwap();renderAttPick();renderAdEmp();renderAdDay()},e=>msg('a-msg','Ажилтны жагсаалт уншиж чадсангүй ('+e.code+')','err'));
   db.doc('attcfg/main').onSnapshot(s=>{attCfg=s.exists?s.data():null;drawQR();if(myEmp&&emps.size)renderMe()},()=>{});
@@ -776,26 +778,28 @@ function tryHash(){
   flow={type,step:'self',qrAt:Date.now(),loc:pt.name};$('a-flow').hidden=false;$('a-prev').hidden=true;setFlowUI();$('a-flow').scrollIntoView({behavior:'smooth',block:'start'});
   msg('a-msg',`QR код зөв: ${pt.name}. Одоо өөрийнхөө зургийг авна уу.`,'ok');
 }
+function pmLeft(e,i){if(!i)return 0;const pm=CL(e.pm),d=i.done||{};return pm.filter((_,j)=>!d['p'+j]).length}
 function renderMe(){
   const e=emps.get(myEmp);if(!e)return;
   $('a-name').textContent=e.name;
   const i=attToday.get('in'),o=attToday.get('out');
   const sc=schedFor(e,Date.now());
   $('a-today').textContent=`Өнөөдөр ${dlabel(dkey())} (${DAYS[new Date().getDay()]}) · Ирсэн: ${i?hm(i.t)+(i.duty?' ('+i.duty+')':''):'—'} · Явсан: ${o?hm(o.t):'—'}`+(sc.off?' · Амралтын өдөр':sc.s?` · Ажлын цаг ${sc.s}–${sc.e||'?'}`:'')+(sc.sw?' · '+sc.sw:'');
-  $('a-in').disabled=!!i;$('a-out').disabled=!i||!!o;
-  $('a-hint').textContent=!i?'Ирэхдээ: «Ирлээ» дарах эсвэл үүдний QR кодыг утасны камераар уншуулна → QR код → өөрийн зураг. Ингэснээр ирц баталгаажна.':!o?'Явахдаа: «Явлаа» дарах эсвэл үүдний QR кодыг утасны камераар уншуулна → QR код → өөрийн зураг. Ингэснээр явсан цаг баталгаажна.':'Өнөөдрийн ирэх, явах бүртгэл бүрэн.';
+  $('a-in').disabled=!!i;$('a-out').disabled=!i||!!o||pmLeft(e,i)>0;
+  $('a-hint').textContent=!i?'Ирэхдээ: «Ирлээ» дарах эсвэл үүдний QR кодыг утасны камераар уншуулна → QR код → өөрийн зураг. Ингэснээр ирц баталгаажна.':!o?'Явахдаа: доорх чеклистийг бүрэн тэмдэглэнэ → «Явлаа» дарах эсвэл үүдний QR кодыг утасны камераар уншуулна → QR код → өөрийн зураг. Ингэснээр явсан цаг баталгаажна.':'Өнөөдрийн ирэх, явах бүртгэл бүрэн.';
   let h='';
-  if(i)h+=checklist('in','Өнөөдрийн ажил, чеклист',e.am||[],i);
-  if(o)h+=checklist('out','Явахаас өмнө шалгах',e.pm||[],o);
-  else if(i&&(e.pm||[]).length)h+=`<p class="note">Явахдаа «Явлаа» дармагц оройн чеклист гарч ирнэ.</p>`;
-  $('a-lists').innerHTML=h;
+  const pm=CL(e.pm);
+  if(i&&!o&&pm.length)h+=checklist('in','Явахаасаа өмнө эдгээрийг сайн шалгаарай',pm,i,'p',true)+(pmLeft(e,i)?`<p class="note" style="font-size:18px">Бүгдийг нь тэмдэглэсний дараа «Явлаа» товч идэвхжинэ.</p>`:'');
+  if(i)h+=checklist('in','Өнөөдрийн ажил, чеклист',CL(e.am),i);
+  if(o)h+=checklist('out','Явахаас өмнө шалгасан',pm,o);
+  $('a-lists').innerHTML=h;renderSwap();
   const mm=memos.filter(m=>(e.memos||[]).includes(m.id)||(i&&i.duty&&m.name===i.duty));
   $('a-memo').innerHTML=mm.length?`<div class="box" style="margin-top:12px"><h3>Санамж</h3>${mm.map(m=>`<p style="margin:6px 0 2px"><b>${esc(m.name)}</b></p>${lines(m.text).map(t=>`<div style="margin:2px 0">• ${esc(t)}</div>`).join('')}`).join('')}</div>`:'';
   tryHash();
 }
-function checklist(type,title,items,rec){
-  const done=rec.done||{};const n=items.filter((_,j)=>done[j]).length;
-  return `<div class="box"><h3>${esc(title)} <span class="note">${n}/${items.length}</span></h3>${items.length?items.map((t,j)=>`<label class="chk"><input type="checkbox" data-type="${type}" data-j="${j}" ${done[j]?'checked':''}> <span>${esc(t)}</span></label>`).join(''):'<p class="note">Чеклист оруулаагүй байна.</p>'}</div>`;
+function checklist(type,title,items,rec,pre='',big=false){
+  const done=rec.done||{};const n=items.filter((_,j)=>done[pre+j]).length;
+  return `<div class="box"${big?' style="border-width:3px"':''}><h3${big?' style="font-size:24px;line-height:1.25"':''}>${esc(title)} <span class="note">${n}/${items.length}</span></h3>${items.length?items.map((t,j)=>`<label class="chk"><input type="checkbox" data-type="${type}" data-j="${pre}${j}" ${done[pre+j]?'checked':''}> <span>${esc(t)}</span></label>`).join(''):'<p class="note">Чеклист оруулаагүй байна.</p>'}</div>`;
 }
 $('a-lists').onchange=async e=>{
   const c=e.target.closest('input[type=checkbox]');if(!c)return;
@@ -805,6 +809,7 @@ $('a-lists').onchange=async e=>{
   c.disabled=false;
 };
 function startFlow(type){
+  if(type==='out'&&pmLeft(emps.get(myEmp)||{},attToday.get('in'))){msg('a-msg','Эхлээд явахаас өмнөх чеклистээ бүрэн тэмдэглэнэ үү.','err');return}
   if(!points().length){msg('a-msg','Удирдагч QR код үүсгээгүй байна.','err');return}
   flow={type,step:'qr'};$('a-flow').hidden=false;$('a-prev').hidden=true;msg('a-msg','');setFlowUI();$('a-flow').scrollIntoView({behavior:'smooth',block:'start'});
   liveScan().then(c=>{if(c)qrGot(c)});
@@ -844,14 +849,15 @@ $('a-file').onchange=async e=>{
     const e2=emps.get(myEmp)||{};const now=Date.now();const day=dkey();
     const id=`${day}_${segSafe(myEmp)}_${flow.type}`;
     msg('a-msg','Хадгалж байна…');
-    await db.doc('att/'+id).set({day,emp:myEmp,name:e2.name||'',uid:me,type:flow.type,t:now,qrAt:flow.qrAt,loc:flow.loc||'',duty:flow.duty||'',photo,done:{}});
+    await db.doc('att/'+id).set({day,emp:myEmp,name:e2.name||'',uid:me,type:flow.type,t:now,qrAt:flow.qrAt,loc:flow.loc||'',duty:flow.duty||'',photo,done:flow.type==='out'?Object.fromEntries(CL(e2.pm).map((_,j)=>[String(j),!!((attToday.get('in')||{}).done||{})['p'+j]])):{}});
     msg('a-msg',(flow.type==='in'?'Ирснийг ':'Явсныг ')+hm(now)+' цагт'+(flow.loc?' «'+flow.loc+'»-д':'')+' бүртгэлээ.','ok');
     flow=null;setTimeout(()=>{$('a-flow').hidden=true},1500);
   }catch(err){msg('a-msg','Хадгалж чадсангүй ('+(err.code||err)+')','err')}
 };
 
 /* ----- shift swaps ----- */
-let swaps=[],swapOk=new Map(),unsubSw=null;
+let swaps=[],swapOk=new Map(),unsubSw=null,swOpen=false;
+$('a-swapbtn').onclick=()=>{swOpen=!swOpen;renderSwap()};
 const SWST={req:'Хүлээгдэж байна',ok:'Зөвшөөрсөн',no:'Татгалзсан',cancel:'Цуцалсан'};
 function idxSwaps(list){for(const w of list)if(w.st==='ok'){swapOk.set(w.day+'|'+w.from,w);swapOk.set(w.day+'|'+w.to,w)}}
 function subSwaps(){
@@ -861,8 +867,11 @@ function subSwaps(){
 const dk2d=k=>new Date(+k.slice(0,4),+k.slice(4,6)-1,+k.slice(6));
 const dshort=k=>{const d=dk2d(k);return `${d.getMonth()+1}/${d.getDate()} ${DAYS[d.getDay()]}`};
 function renderSwap(){
-  if(!$('a-swap'))return;const me=myEmp,e=emps.get(me);$('a-swap').hidden=!e;if(!e)return;
-  const inc=swaps.filter(w=>w.to===me&&w.st==='req'&&w.day>=dkey());
+  if(!$('a-swap'))return;const me=myEmp,e=emps.get(me);
+  const inc=e?swaps.filter(w=>w.to===me&&w.st==='req'&&w.day>=dkey()):[];
+  const onShift=!!attToday.get('in')&&!attToday.get('out');
+  $('a-swapbtn').hidden=!e||(onShift&&!inc.length);$('a-swapbtn').textContent='Ээлж солих хүсэлт'+(inc.length?` (${inc.length} шинэ)`:'')+(swOpen?' ▲':' ▼');
+  $('a-swap').hidden=!e||!(swOpen||inc.length)||(onShift&&!inc.length);if(!e)return;
   $('sw-in').innerHTML=inc.map(w=>`<div class="box" style="margin:6px 0"><b>${esc(w.fromName)}</b> таныг ${dshort(w.day)} (${esc(w.s||'?')}–${esc(w.e||'?')}) орлохыг хүсэж байна.<div class="row" style="margin-top:6px"><button class="acc" data-swok="${esc(w.id)}">Зөвшөөрөх</button><button data-swno="${esc(w.id)}">Татгалзах</button></div></div>`).join('');
   const busy=new Set(swaps.filter(w=>w.from===me&&(w.st==='req'||w.st==='ok')).map(w=>w.day));
   const days=[];const t0=new Date();for(let i=0;i<31;i++){const d=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+i);const k=dkey(d);const b=schedFor(e,d);if(!b.off&&!busy.has(k)&&(swapOk.get(k+'|'+me)||{}).to!==me)days.push([k,b])}
@@ -909,7 +918,7 @@ function renderAdDay(){
   const ids=new Set([...emps.keys(),...adDay.keys()]);
   const cell=(r,start,after)=>r?`<div style="display:flex;gap:8px;align-items:center"><img src="${r.photo&&String(r.photo).startsWith('data:image/')?esc(r.photo):''}" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:8px"><span>${hm(r.t)}${late(r.t,start,after)}${r.loc?`<br><small class="note">${esc(r.loc)}</small>`:''}${r.duty?`<br><small class="note">${esc(r.duty)}</small>`:''}</span></div>`:'—';
   const prog=(r,items)=>{if(!r)return'';const d=r.done||{};const n=(items||[]).filter((_,j)=>d[j]).length;return `${n}/${(items||[]).length}`};
-  $('ad-rows').innerHTML=[...ids].map(id=>{const e=emps.get(id)||{name:(adDay.get(id)?.in||adDay.get(id)?.out||{}).name||'Хасагдсан ажилтан'};const r=adDay.get(id)||{};return `<tr><td>${esc(e.name)}<br><small class="note">${esc(e.role||'')}</small></td><td>${cell(r.in,r.in&&schedFor(e,r.in.t).s,false)}</td><td>${cell(r.out,r.out&&schedFor(e,r.out.t).e,true)}</td><td class="n">${prog(r.in,e.am)}</td><td class="n">${prog(r.out,e.pm)}</td></tr>`}).join('')||'<tr><td colspan="5" class="note">Ажилтан алга.</td></tr>';
+  $('ad-rows').innerHTML=[...ids].map(id=>{const e=emps.get(id)||{name:(adDay.get(id)?.in||adDay.get(id)?.out||{}).name||'Хасагдсан ажилтан'};const r=adDay.get(id)||{};return `<tr><td>${esc(e.name)}<br><small class="note">${esc(e.role||'')}</small></td><td>${cell(r.in,r.in&&schedFor(e,r.in.t).s,false)}</td><td>${cell(r.out,r.out&&schedFor(e,r.out.t).e,true)}</td><td class="n">${prog(r.in,CL(e.am))}</td><td class="n">${prog(r.out,CL(e.pm))}</td></tr>`}).join('')||'<tr><td colspan="5" class="note">Ажилтан алга.</td></tr>';
 }
 const DAYS=['Ням','Даваа','Мягмар','Лхагва','Пүрэв','Баасан','Бямба'];const ORDER=[1,2,3,4,5,6,0];
 const dayNo=t=>{const d=new Date(t);return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
@@ -965,7 +974,7 @@ $('ad-save').onclick=async()=>{
   const pin=$('ad-pin').value.trim();if(pin&&!/^\d{4,12}$/.test(pin)){msg('ad-emsg','PIN код 4–12 оронтой тоо байна.','err');return}
   if(!$('ad-emp').value&&!pin){msg('ad-emsg','Шинэ ажилтанд PIN код өгнө үү.','err');return}
   const shift=$('ad-shift').value;const tp=shiftT(shift);const mode=tp?tp.type:($('ad-mode').value==='rot'?'rot':'week');if(mode==='rot'&&!$('ad-rfrom').value){msg('ad-emsg','Ээлжийн эхний ажлын өдрийг сонгоно уу.','err');return}
-  try{if(pin)await db.doc('pins/'+id).set({pin});await db.doc('emps/'+id).set({name,role:$('ad-role').value.trim(),shift:tp?shift:'',mode,rot:mode==='rot'?readRot():null,sched:readSched(),duties:lines($('ad-duties').value),memos:[...$('ad-memos').querySelectorAll('input:checked')].map(c=>c.value),am:lines($('ad-am').value),pm:lines($('ad-pm').value)});$('ad-emp').value=id;renderAdEmp();$('ad-emp').value=id;msg('ad-emsg','Хадгаллаа.','ok')}
+  try{if(pin)await db.doc('pins/'+id).set({pin});await db.doc('emps/'+id).set({name,role:$('ad-role').value.trim(),shift:tp?shift:'',mode,rot:mode==='rot'?readRot():null,sched:readSched(),duties:lines($('ad-duties').value),memos:[...$('ad-memos').querySelectorAll('input:checked')].map(c=>c.value),am:CL(lines($('ad-am').value)),pm:CL(lines($('ad-pm').value))});$('ad-emp').value=id;renderAdEmp();$('ad-emp').value=id;msg('ad-emsg','Хадгаллаа.','ok')}
   catch(e){msg('ad-emsg','Хадгалж чадсангүй ('+e.code+')','err')}
 };
 let empDelArm=0;
@@ -1017,7 +1026,7 @@ $('ad-xls').onclick=async()=>{
       let lt='';const ss=o.in&&schedFor(e,o.in.t).s;if(ss){const[h,mm]=ss.split(':').map(Number);const d=new Date(o.in.t);lt=Math.max(0,d.getHours()*60+d.getMinutes()-(h*60+mm))}
       const sc=schedFor(e,(o.in||o.out).t);const plan=sc.off?'Амралт':sc.s?`${sc.s}–${sc.e||'?'}`:'';let el='';if(o.out&&sc.e){const[h,mm]=sc.e.split(':').map(Number);const d=new Date(o.out.t);el=Math.max(0,h*60+mm-(d.getHours()*60+d.getMinutes()))}
       const pr=(r,it)=>r?`${(it||[]).filter((_,j)=>(r.done||{})[j]).length}/${(it||[]).length}`:'';
-      rows.push([dlabel(o.day),e.name||o.name,e.role||'',o.in?hm(o.in.t):'',o.in?.loc||'',o.in?.duty||'',o.out?hm(o.out.t):'',o.out?.loc||'',plan,hrs,lt,el,pr(o.in,e.am),pr(o.out,e.pm)]);
+      rows.push([dlabel(o.day),e.name||o.name,e.role||'',o.in?hm(o.in.t):'',o.in?.loc||'',o.in?.duty||'',o.out?hm(o.out.t):'',o.out?.loc||'',plan,hrs,lt,el,pr(o.in,CL(e.am)),pr(o.out,CL(e.pm))]);
     }
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Ирц');
     await saveFile(`Ирц_${ym}.xlsx`,wb);msg('ad-msg','');
