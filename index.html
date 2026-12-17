@@ -807,12 +807,13 @@ $('a-lists').onchange=async e=>{
 function startFlow(type){
   if(!points().length){msg('a-msg','Удирдагч QR код үүсгээгүй байна.','err');return}
   flow={type,step:'qr'};$('a-flow').hidden=false;$('a-prev').hidden=true;msg('a-msg','');setFlowUI();$('a-flow').scrollIntoView({behavior:'smooth',block:'start'});
+  liveScan().then(c=>{if(c)qrGot(c)});
 }
 function setFlowUI(){
   const f=$('a-file');const du=(emps.get(myEmp)||{}).duties||[];const showD=flow.type==='in'&&du.length>0;$('a-dutybox').hidden=!showD;
   if(showD)$('a-duty').innerHTML=du.map(d=>`<button type="button" data-duty="${esc(d)}" class="${flow.duty===d?'acc':''}" style="flex:1 1 45%">${esc(d)}</button>`).join('');$('a-live').hidden=flow.step!=='qr';
-  if(flow.step==='qr'){$('a-step').textContent=(flow.type==='in'?'Ирэх':'Явах')+': 1/2 QR код уншуулах';$('a-camtxt').textContent='QR кодын зураг авах';$('a-camsub').textContent='Үүдэнд наасан кодыг дэлгэцэнд багтаан зураг дарна';f.setAttribute('capture','environment')}
-  else{$('a-step').textContent=(flow.type==='in'?'Ирэх':'Явах')+': 2/2 Өөрийн зураг';$('a-camtxt').textContent='Өөрийнхөө зургийг авах';$('a-camsub').textContent='Урд камераар нүүрээ тод харагдуулна';f.setAttribute('capture','user')}
+  if(flow.step==='qr'){$('a-step').textContent=(flow.type==='in'?'Ирэх':'Явах')+': 1/2 QR код уншуулах';$('a-camtxt').textContent='Камер нээгдэхгүй бол энд дарж QR-ийн зураг авна';$('a-camsub').textContent='';$('a-camlbl').style.cssText='min-height:56px;font-size:16px;background:transparent;color:inherit;border:2px dashed currentColor';f.setAttribute('capture','environment')}
+  else{$('a-step').textContent=(flow.type==='in'?'Ирэх':'Явах')+': 2/2 Өөрийн зураг';$('a-camlbl').style.cssText='min-height:90px';$('a-camtxt').textContent='Өөрийнхөө зургийг авах';$('a-camsub').textContent='Урд камераар нүүрээ тод харагдуулна';f.setAttribute('capture','user')}
 }
 $('a-duty').onclick=ev=>{const b=ev.target.closest('button[data-duty]');if(!b||!flow)return;flow.duty=b.dataset.duty;setFlowUI()};
 $('a-in').onclick=()=>startFlow('in');$('a-out').onclick=()=>startFlow('out');
