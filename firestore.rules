@@ -48,6 +48,25 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Ээлж солих: ажилтан өөрийн ажлын өдрөө өөр хүнд хүсэлтээр өгнө, тэр хүн зөвшөөрнө
+    match /swaps/{id} {
+      allow read: if member();
+      allow create: if isAdmin() || (isDev() && request.resource.data.from == devEmp()
+        && request.resource.data.by == devEmp()
+        && request.resource.data.to != devEmp()
+        && request.resource.data.st == 'req'
+        && request.resource.data.day is string && request.resource.data.day.size() == 8
+        && request.resource.data.keys().hasOnly(['day', 'from', 'fromName', 'to', 'toName', 's', 'e', 'st', 'at', 'by']));
+      allow update: if isAdmin()
+        || (isDev() && resource.data.to == devEmp() && resource.data.st == 'req'
+            && request.resource.data.st in ['ok', 'no']
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'dt']))
+        || (isDev() && resource.data.from == devEmp() && resource.data.st in ['req', 'ok']
+            && request.resource.data.st == 'cancel'
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'dt']));
+      allow delete: if isAdmin();
+    }
+
     // Ирц: ажилтан зөвхөн өөрийнхөө ирцийг бүртгэнэ, цагийг нь засаж чадахгүй
     match /att/{id} {
       allow read: if isAdmin() || (isDev() && resource.data.emp == devEmp());

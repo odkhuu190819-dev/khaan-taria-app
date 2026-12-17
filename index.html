@@ -171,6 +171,7 @@ button.cam{background:var(--ink);color:var(--bg);border:0;border-radius:16px;fon
       </div>
       <div class="box" id="a-flow" hidden>
         <h3 id="a-step"></h3>
+        <div id="a-dutybox" hidden><p class="note" style="margin:0 0 6px">Өнөөдөр юу хариуцах вэ? (заавал сонгоно)</p><div id="a-duty" class="row" style="flex-wrap:wrap;margin-bottom:8px"></div></div>
         <button class="cam" id="a-live" type="button" style="min-height:110px;margin-bottom:8px">Камераар QR уншуулах</button>
         <label class="cam" id="a-camlbl" style="min-height:90px">
           <span id="a-camtxt"></span>
@@ -182,6 +183,16 @@ button.cam{background:var(--ink);color:var(--bg);border:0;border-radius:16px;fon
         <button id="a-cancel" style="margin-top:8px">Болих</button>
       </div>
       <div id="a-lists"></div>
+      <div class="box" id="a-swap" style="margin-top:14px">
+        <h3>Ээлж солих / орлох</h3>
+        <p class="note">Ажлын өдрөө сонгоод хамт ажиллагсдаасаа орлох хүсэлт илгээнэ. Тэр хүн зөвшөөрмөгц хуваарь шууд солигдоно. Удирдагч бүртгэлийг нь харна.</p>
+        <div id="sw-in"></div>
+        <label for="sw-day">Миний ажлын өдөр</label><select id="sw-day"></select>
+        <label for="sw-to">Хэн орлох вэ</label><select id="sw-to"></select>
+        <button class="acc" id="sw-send" style="margin-top:8px">Хүсэлт илгээх</button>
+        <div id="sw-msg"></div>
+        <div id="sw-mine"></div>
+      </div>
       <button id="a-switch" style="margin-top:14px">Өөр ажилтан болох</button>
     </div>
   </div>
@@ -194,14 +205,31 @@ button.cam{background:var(--ink);color:var(--bg);border:0;border-radius:16px;fon
       <div id="ad-msg"></div>
     </div>
     <div class="box">
+      <h3>Ээлж солилцсон бүртгэл</h3>
+      <div id="ad-swaps" class="note">—</div>
+    </div>
+    <div class="box">
       <h3>Ажилтнууд ба чеклист</h3>
       <select id="ad-emp" aria-label="Ажилтан засах"></select>
       <label for="ad-name">Нэр</label><input id="ad-name">
       <label for="ad-pin">PIN код (ажилтан нэвтрэхэд)</label><div class="row"><input id="ad-pin" inputmode="numeric" maxlength="12" placeholder="Жишээ: 482915"><button type="button" id="ad-pingen" style="flex:none">Санамсаргүй</button></div>
       <label for="ad-role">Албан тушаал / салбар</label><input id="ad-role" placeholder="Жишээ: Кассчин, Супермаркет">
-      <label>Долоо хоногийн ажлын цаг</label>
-      <table class="sched"><thead><tr><th>Гараг</th><th>Ирэх</th><th>Тарах</th><th>Амралт</th></tr></thead><tbody id="ad-sched"></tbody></table>
-      <button type="button" id="ad-copy" style="margin-top:6px">Даваагийн цагийг Мягмар–Баасанд хуулах</button>
+      <label for="ad-mode">Хуваарийн төрөл</label>
+      <select id="ad-mode"><option value="week">Долоо хоногийн гарагаар (амралтын өдөр тогтмол)</option><option value="rot">Ээлжээр (жишээ: 1 өдөр ажиллаад 1 өдөр амрах)</option></select>
+      <label>Ерөнхий ирэх, явах цаг</label>
+      <div class="row"><input type="time" id="ad-gs" aria-label="Ерөнхий ирэх цаг" value="09:00"><input type="time" id="ad-ge" aria-label="Ерөнхий явах цаг" value="18:00"></div>
+      <div class="row" style="margin-top:6px"><button type="button" class="ad-pre" data-s="09:00" data-e="18:00">09:00–18:00</button><button type="button" class="ad-pre" data-s="09:00" data-e="22:00">09:00–22:00</button></div>
+      <div id="ad-wk">
+        <button type="button" id="ad-gapply" style="margin-top:6px">Ерөнхий цагийг бүх ажлын өдөрт хэрэглэх</button>
+        <table class="sched"><thead><tr><th>Гараг</th><th>Ирэх</th><th>Тарах</th><th>Амралт</th></tr></thead><tbody id="ad-sched"></tbody></table>
+        <button type="button" id="ad-copy" style="margin-top:6px">Даваагийн цагийг Мягмар–Баасанд хуулах</button>
+      </div>
+      <div id="ad-rt" hidden>
+        <div class="row"><div><label for="ad-ron">Ажиллах өдөр</label><input id="ad-ron" type="number" min="1" max="14" value="1" inputmode="numeric"></div><div><label for="ad-roff">Амрах өдөр</label><input id="ad-roff" type="number" min="1" max="14" value="1" inputmode="numeric"></div></div>
+        <label for="ad-rfrom">Ээлжийн эхний ажлын өдөр</label><input id="ad-rfrom" type="date">
+        <p class="note" id="ad-rprev"></p>
+      </div>
+      <label for="ad-duties">Ирэхдээ сонгох үүрэг (мөр бүрт нэг, хэрэггүй бол хоосон)</label><textarea id="ad-duties" rows="3" placeholder="Цэвэрлэгээ хариуцах&#10;Заалны дотор тал хариуцах"></textarea>
       <label for="ad-am">Өглөө хийх ажил, чеклист (мөр бүрт нэг)</label><textarea id="ad-am" rows="6"></textarea>
       <label for="ad-pm">Орой явахаас өмнө шалгах зүйлс (мөр бүрт нэг)</label><textarea id="ad-pm" rows="6"></textarea>
       <div class="row" style="margin-top:10px"><button class="acc" id="ad-save">Хадгалах</button><button id="ad-del">Ажилтныг хасах</button></div>
@@ -676,9 +704,10 @@ const dkey=(d=new Date())=>`${d.getFullYear()}${String(d.getMonth()+1).padStart(
 const dlabel=k=>`${k.slice(0,4)}-${k.slice(4,6)}-${k.slice(6)}`;
 const lines=t=>String(t||'').split('\n').map(s=>s.trim()).filter(Boolean);
 function attInit(){
-  db.collection('emps').onSnapshot(s=>{emps=new Map(s.docs.map(d=>[d.id,d.data()]));setWho();renderAttPick();renderAdEmp();renderAdDay()},e=>msg('a-msg','Ажилтны жагсаалт уншиж чадсангүй ('+e.code+')','err'));
+  db.collection('emps').onSnapshot(s=>{emps=new Map(s.docs.map(d=>[d.id,{...d.data(),_id:d.id}]));setWho();renderSwap();renderAttPick();renderAdEmp();renderAdDay()},e=>msg('a-msg','Ажилтны жагсаалт уншиж чадсангүй ('+e.code+')','err'));
   db.doc('attcfg/main').onSnapshot(s=>{attCfg=s.exists?s.data():null;drawQR();if(myEmp&&emps.size)renderMe()},()=>{});
   $('a-admin').hidden=!isAdmin;
+  subSwaps();
   if(isAdmin){$('ad-date').value=dlabel(dkey());subAd()}
 }
 function renderAttPick(){
@@ -719,7 +748,7 @@ function renderMe(){
   $('a-name').textContent=e.name;
   const i=attToday.get('in'),o=attToday.get('out');
   const sc=schedFor(e,Date.now());
-  $('a-today').textContent=`Өнөөдөр ${dlabel(dkey())} (${DAYS[new Date().getDay()]}) · Ирсэн: ${i?hm(i.t):'—'} · Явсан: ${o?hm(o.t):'—'}`+(sc.off?' · Амралтын өдөр':sc.s?` · Ажлын цаг ${sc.s}–${sc.e||'?'}`:'');
+  $('a-today').textContent=`Өнөөдөр ${dlabel(dkey())} (${DAYS[new Date().getDay()]}) · Ирсэн: ${i?hm(i.t)+(i.duty?' ('+i.duty+')':''):'—'} · Явсан: ${o?hm(o.t):'—'}`+(sc.off?' · Амралтын өдөр':sc.s?` · Ажлын цаг ${sc.s}–${sc.e||'?'}`:'')+(sc.sw?' · '+sc.sw:'');
   $('a-in').disabled=!!i;$('a-out').disabled=!i||!!o;
   let h='';
   if(i)h+=checklist('in','Өнөөдрийн ажил, чеклист',e.am||[],i);
@@ -744,10 +773,12 @@ function startFlow(type){
   flow={type,step:'qr'};$('a-flow').hidden=false;$('a-prev').hidden=true;msg('a-msg','');setFlowUI();
 }
 function setFlowUI(){
-  const f=$('a-file');$('a-live').hidden=flow.step!=='qr';
+  const f=$('a-file');const du=(emps.get(myEmp)||{}).duties||[];const showD=flow.type==='in'&&du.length>0;$('a-dutybox').hidden=!showD;
+  if(showD)$('a-duty').innerHTML=du.map(d=>`<button type="button" data-duty="${esc(d)}" class="${flow.duty===d?'acc':''}" style="flex:1 1 45%">${esc(d)}</button>`).join('');$('a-live').hidden=flow.step!=='qr';
   if(flow.step==='qr'){$('a-step').textContent=(flow.type==='in'?'Ирэх':'Явах')+': 1/2 QR код уншуулах';$('a-camtxt').textContent='QR кодын зураг авах';$('a-camsub').textContent='Үүдэнд наасан кодыг дэлгэцэнд багтаан зураг дарна';f.setAttribute('capture','environment')}
   else{$('a-step').textContent=(flow.type==='in'?'Ирэх':'Явах')+': 2/2 Өөрийн зураг';$('a-camtxt').textContent='Өөрийнхөө зургийг авах';$('a-camsub').textContent='Урд камераар нүүрээ тод харагдуулна';f.setAttribute('capture','user')}
 }
+$('a-duty').onclick=ev=>{const b=ev.target.closest('button[data-duty]');if(!b||!flow)return;flow.duty=b.dataset.duty;setFlowUI()};
 $('a-in').onclick=()=>startFlow('in');$('a-out').onclick=()=>startFlow('out');
 $('a-cancel').onclick=()=>{flow=null;$('a-flow').hidden=true};
 async function selfieData(file){
@@ -771,15 +802,63 @@ $('a-file').onchange=async e=>{
     qrGot(code);return;
   }
   try{
+    const du=(emps.get(myEmp)||{}).duties||[];if(flow.type==='in'&&du.length&&!flow.duty){msg('a-msg','Эхлээд өнөөдөр хариуцах үүргээ сонгоно уу.','err');return}
     const photo=await selfieData(f);$('a-prev').src=photo;$('a-prev').hidden=false;
     const e2=emps.get(myEmp)||{};const now=Date.now();const day=dkey();
     const id=`${day}_${segSafe(myEmp)}_${flow.type}`;
     msg('a-msg','Хадгалж байна…');
-    await db.doc('att/'+id).set({day,emp:myEmp,name:e2.name||'',uid:me,type:flow.type,t:now,qrAt:flow.qrAt,loc:flow.loc||'',photo,done:{}});
+    await db.doc('att/'+id).set({day,emp:myEmp,name:e2.name||'',uid:me,type:flow.type,t:now,qrAt:flow.qrAt,loc:flow.loc||'',duty:flow.duty||'',photo,done:{}});
     msg('a-msg',(flow.type==='in'?'Ирснийг ':'Явсныг ')+hm(now)+' цагт'+(flow.loc?' «'+flow.loc+'»-д':'')+' бүртгэлээ.','ok');
     flow=null;setTimeout(()=>{$('a-flow').hidden=true},1500);
   }catch(err){msg('a-msg','Хадгалж чадсангүй ('+(err.code||err)+')','err')}
 };
+
+/* ----- shift swaps ----- */
+let swaps=[],swapOk=new Map(),unsubSw=null;
+const SWST={req:'Хүлээгдэж байна',ok:'Зөвшөөрсөн',no:'Татгалзсан',cancel:'Цуцалсан'};
+function idxSwaps(list){for(const w of list)if(w.st==='ok'){swapOk.set(w.day+'|'+w.from,w);swapOk.set(w.day+'|'+w.to,w)}}
+function subSwaps(){
+  if(unsubSw)unsubSw();const d=new Date();d.setDate(d.getDate()-40);
+  unsubSw=db.collection('swaps').where('day','>=',dkey(d)).onSnapshot(s=>{swaps=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>a.day.localeCompare(b.day)||a.at-b.at);swapOk=new Map();idxSwaps(swaps);renderSwap();renderAdSwaps();if(myEmp&&emps.size)renderMe();renderAdDay()},()=>{});
+}
+const dk2d=k=>new Date(+k.slice(0,4),+k.slice(4,6)-1,+k.slice(6));
+const dshort=k=>{const d=dk2d(k);return `${d.getMonth()+1}/${d.getDate()} ${DAYS[d.getDay()]}`};
+function renderSwap(){
+  if(!$('a-swap'))return;const me=myEmp,e=emps.get(me);$('a-swap').hidden=!e;if(!e)return;
+  const inc=swaps.filter(w=>w.to===me&&w.st==='req'&&w.day>=dkey());
+  $('sw-in').innerHTML=inc.map(w=>`<div class="box" style="margin:6px 0"><b>${esc(w.fromName)}</b> таныг ${dshort(w.day)} (${esc(w.s||'?')}–${esc(w.e||'?')}) орлохыг хүсэж байна.<div class="row" style="margin-top:6px"><button class="acc" data-swok="${esc(w.id)}">Зөвшөөрөх</button><button data-swno="${esc(w.id)}">Татгалзах</button></div></div>`).join('');
+  const busy=new Set(swaps.filter(w=>w.from===me&&(w.st==='req'||w.st==='ok')).map(w=>w.day));
+  const days=[];const t0=new Date();for(let i=0;i<31;i++){const d=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+i);const k=dkey(d);const b=schedFor(e,d);if(!b.off&&!busy.has(k)&&(swapOk.get(k+'|'+me)||{}).to!==me)days.push([k,b])}
+  const cur=$('sw-day').value;$('sw-day').innerHTML=days.length?days.map(([k,b])=>`<option value="${k}">${dshort(k)}${b.s?` · ${b.s}–${b.e||'?'}`:''}</option>`).join(''):'<option value="">Ойрын 30 хоногт ажлын өдөр алга</option>';if(days.some(x=>x[0]===cur))$('sw-day').value=cur;
+  renderSwTo();
+  const mine=swaps.filter(w=>(w.from===me||w.to===me)&&w.day>=dkey()).reverse();
+  $('sw-mine').innerHTML=mine.length?'<h3 style="margin-top:12px">Миний солилцоо</h3>'+mine.map(w=>`<div class="note" style="margin:4px 0">${dshort(w.day)}: ${w.from===me?'Намайг «'+esc(w.toName)+'» орлоно':'Би «'+esc(w.fromName)+'»-г орлоно'} · <b>${SWST[w.st]||w.st}</b>${w.from===me&&(w.st==='req'||w.st==='ok')?` <button data-swcx="${esc(w.id)}" style="min-height:32px;padding:2px 10px">Цуцлах</button>`:''}</div>`).join(''):'';
+}
+function renderSwTo(){
+  const me=myEmp,e=emps.get(me)||{},k=$('sw-day').value;const d=k?dk2d(k):new Date();
+  const list=[...emps.values()].filter(x=>x._id!==me).sort((a,b)=>(b.role===e.role)-(a.role===e.role)||String(a.name).localeCompare(String(b.name)));
+  $('sw-to').innerHTML='<option value="">— сонгоно уу —</option>'+list.map(x=>{const sc=schedFor(x,d);return `<option value="${esc(x._id)}">${esc(x.name)}${x.role?' · '+esc(x.role):''} — ${sc.off?'тэр өдөр амралттай':'тэр өдөр ажилтай'}</option>`}).join('');
+}
+$('sw-day').onchange=renderSwTo;
+$('sw-send').onclick=async()=>{
+  const me=myEmp,e=emps.get(me),k=$('sw-day').value,to=$('sw-to').value,t=emps.get(to);
+  if(!e||!k){msg('sw-msg','Ажлын өдрөө сонгоно уу.','err');return}if(!t){msg('sw-msg','Орлох хүнээ сонгоно уу.','err');return}
+  const b=schedFor(e,dk2d(k));
+  try{await db.collection('swaps').add({day:k,from:me,fromName:e.name||'',to,toName:t.name||'',s:b.s||'',e:b.e||'',st:'req',at:Date.now(),by:me});msg('sw-msg',`«${t.name}»-д хүсэлт илгээлээ. Тэр зөвшөөрмөгц хуваарь солигдоно.`,'ok')}
+  catch(err){msg('sw-msg','Илгээж чадсангүй ('+(err.code||err)+')','err')}
+};
+$('a-swap').addEventListener('click',async ev=>{
+  const b=ev.target.closest('button');if(!b)return;const id=b.dataset.swok||b.dataset.swno||b.dataset.swcx;if(!id)return;
+  const st=b.dataset.swok?'ok':b.dataset.swno?'no':'cancel';
+  if(st==='ok'){const w=swaps.find(x=>x.id===id);const me=emps.get(myEmp);if(w&&me&&swapOk.get(w.day+'|'+myEmp)&&swapOk.get(w.day+'|'+myEmp).from===myEmp){msg('sw-msg','Тэр өдөр таныг өөр хүн орлохоор тохирсон байна.','err');return}}
+  try{await db.doc('swaps/'+id).update({st,dt:Date.now()});msg('sw-msg',st==='ok'?'Зөвшөөрлөө. Хуваарь солигдлоо.':st==='no'?'Татгалзлаа.':'Цуцаллаа.','ok')}
+  catch(err){msg('sw-msg','Алдаа ('+(err.code||err)+')','err')}
+});
+function renderAdSwaps(){
+  if(!isAdmin||!$('ad-swaps'))return;const l=[...swaps].sort((a,b)=>b.at-a.at).slice(0,40);
+  $('ad-swaps').innerHTML=l.length?l.map(w=>`<div style="margin:4px 0">${dshort(w.day)}: «${esc(w.toName)}» ← «${esc(w.fromName)}»-г орлох (${esc(w.s||'?')}–${esc(w.e||'?')}) · <b>${SWST[w.st]||w.st}</b>${w.st==='ok'||w.st==='req'?` <button data-adcx="${esc(w.id)}" style="min-height:32px;padding:2px 10px">Цуцлах</button>`:''}</div>`).join(''):'Сүүлийн 40 хоногт солилцоо алга.';
+}
+$('ad-swaps').addEventListener('click',async ev=>{const b=ev.target.closest('button[data-adcx]');if(!b)return;try{await db.doc('swaps/'+b.dataset.adcx).update({st:'cancel',dt:Date.now()})}catch(err){$('ad-swaps').insertAdjacentHTML('afterbegin','<p class="err">Алдаа '+esc(err.code||String(err))+'</p>')}});
 
 /* ----- attendance admin ----- */
 function subAd(){
@@ -791,29 +870,42 @@ function late(t,hhmm,after){if(!hhmm||!t)return'';const[h,m]=hhmm.split(':').map
 function renderAdDay(){
   if(!isAdmin)return;
   const ids=new Set([...emps.keys(),...adDay.keys()]);
-  const cell=(r,start,after)=>r?`<div style="display:flex;gap:8px;align-items:center"><img src="${r.photo&&String(r.photo).startsWith('data:image/')?esc(r.photo):''}" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:8px"><span>${hm(r.t)}${late(r.t,start,after)}${r.loc?`<br><small class="note">${esc(r.loc)}</small>`:''}</span></div>`:'—';
+  const cell=(r,start,after)=>r?`<div style="display:flex;gap:8px;align-items:center"><img src="${r.photo&&String(r.photo).startsWith('data:image/')?esc(r.photo):''}" alt="" style="width:48px;height:48px;object-fit:cover;border-radius:8px"><span>${hm(r.t)}${late(r.t,start,after)}${r.loc?`<br><small class="note">${esc(r.loc)}</small>`:''}${r.duty?`<br><small class="note">${esc(r.duty)}</small>`:''}</span></div>`:'—';
   const prog=(r,items)=>{if(!r)return'';const d=r.done||{};const n=(items||[]).filter((_,j)=>d[j]).length;return `${n}/${(items||[]).length}`};
   $('ad-rows').innerHTML=[...ids].map(id=>{const e=emps.get(id)||{name:(adDay.get(id)?.in||adDay.get(id)?.out||{}).name||'Хасагдсан ажилтан'};const r=adDay.get(id)||{};return `<tr><td>${esc(e.name)}<br><small class="note">${esc(e.role||'')}</small></td><td>${cell(r.in,r.in&&schedFor(e,r.in.t).s,false)}</td><td>${cell(r.out,r.out&&schedFor(e,r.out.t).e,true)}</td><td class="n">${prog(r.in,e.am)}</td><td class="n">${prog(r.out,e.pm)}</td></tr>`}).join('')||'<tr><td colspan="5" class="note">Ажилтан алга.</td></tr>';
 }
 const DAYS=['Ням','Даваа','Мягмар','Лхагва','Пүрэв','Баасан','Бямба'];const ORDER=[1,2,3,4,5,6,0];
-function schedFor(e,t){const d=new Date(t).getDay();const x=(e.sched||{})[d];if(x)return{s:x.off?'':x.s||'',e:x.off?'':x.e||'',off:!!x.off};return{s:e.start||'',e:e.end||'',off:false}}
+const dayNo=t=>{const d=new Date(t);return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const ymdNo=v=>{const[a,b,c]=String(v).split('-').map(Number);return Math.round(Date.UTC(a,b-1,c)/864e5)};
+function rotWork(r,t){const on=+r.on||1,off=+r.off||1,n=on+off;const k=((dayNo(t)-ymdNo(r.from))%n+n)%n;return k<on}
+function schedFor(e,t){const b=baseSched(e,t);const w=e._id&&swapOk.get(dkey(new Date(t))+'|'+e._id);if(!w)return b;if(w.from===e._id)return{s:'',e:'',off:true,sw:'«'+w.toName+'» орлоно'};return{s:w.s||'',e:w.e||'',off:false,sw:'«'+w.fromName+'»-г орлож байна'}}
+function baseSched(e,t){if(e.mode==='rot'&&e.rot&&e.rot.from){const w=rotWork(e.rot,t);return{s:w?e.rot.s||'':'',e:w?e.rot.e||'':'',off:!w}}const d=new Date(t).getDay();const x=(e.sched||{})[d];if(x)return{s:x.off?'':x.s||'',e:x.off?'':x.e||'',off:!!x.off};return{s:e.start||'',e:e.end||'',off:false}}
 function renderSched(e){$('ad-sched').innerHTML=ORDER.map(d=>{const x=schedFor(e,new Date(2024,0,7+d));return `<tr><td>${DAYS[d]}</td><td><input type="time" id="sd-s${d}" value="${esc(x.s)}" aria-label="${DAYS[d]} ирэх"></td><td><input type="time" id="sd-e${d}" value="${esc(x.e)}" aria-label="${DAYS[d]} тарах"></td><td><input type="checkbox" id="sd-o${d}" ${x.off?'checked':''} aria-label="${DAYS[d]} амралт"></td></tr>`}).join('')}
+function setMode(m){$('ad-mode').value=m;$('ad-wk').hidden=m==='rot';$('ad-rt').hidden=m!=='rot';rotPrev()}
+function rotPrev(){const v=$('ad-rfrom').value;if(!v){$('ad-rprev').textContent='Эхний ажлын өдрөө сонгоно уу.';return}const r={from:v,on:$('ad-ron').value,off:$('ad-roff').value};const t0=new Date();const out=[];for(let i=0;i<10;i++){const d=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate()+i);out.push(`${d.getMonth()+1}/${d.getDate()} ${rotWork(r,d)?'ажил':'амралт'}`)}$('ad-rprev').textContent='Ойрын 10 хоног: '+out.join(', ')}
+function renderMode(e){const r=e.rot||{};$('ad-ron').value=r.on||1;$('ad-roff').value=r.off||1;$('ad-rfrom').value=r.from||'';if(e.mode==='rot'){$('ad-gs').value=r.s||'09:00';$('ad-ge').value=r.e||'22:00'}setMode(e.mode==='rot'?'rot':'week')}
+function readRot(){return{from:$('ad-rfrom').value,on:Math.max(1,+$('ad-ron').value||1),off:Math.max(1,+$('ad-roff').value||1),s:$('ad-gs').value,e:$('ad-ge').value}}
+$('ad-mode').onchange=()=>setMode($('ad-mode').value);
+for(const id of ['ad-ron','ad-roff','ad-rfrom'])$(id).oninput=rotPrev;
+document.querySelectorAll('.ad-pre').forEach(b=>b.onclick=()=>{$('ad-gs').value=b.dataset.s;$('ad-ge').value=b.dataset.e;if($('ad-mode').value==='week')$('ad-gapply').click()});
+$('ad-gapply').onclick=()=>{for(const d of ORDER)if(!$('sd-o'+d).checked){$('sd-s'+d).value=$('ad-gs').value;$('sd-e'+d).value=$('ad-ge').value}};
 function readSched(){const o={};for(const d of ORDER)o[d]={s:$('sd-s'+d).value,e:$('sd-e'+d).value,off:$('sd-o'+d).checked};return o}
 $('ad-copy').onclick=()=>{for(const d of [2,3,4,5]){$('sd-s'+d).value=$('sd-s1').value;$('sd-e'+d).value=$('sd-e1').value;$('sd-o'+d).checked=$('sd-o1').checked}};
-renderSched({});
+renderSched({});renderMode({});
 function renderAdEmp(){
   if(!isAdmin)return;const cur=$('ad-emp').value;
   $('ad-emp').innerHTML='<option value="">+ Шинэ ажилтан нэмэх</option>'+[...emps.entries()].map(([k,v])=>`<option value="${esc(k)}">${esc(v.name)}</option>`).join('');
   if(emps.has(cur))$('ad-emp').value=cur;
 }
-$('ad-emp').onchange=async()=>{const id=$('ad-emp').value;$('ad-pin').value='';if(id){try{const p=await db.doc('pins/'+id).get();$('ad-pin').value=p.exists?p.data().pin:''}catch{}}const e=emps.get($('ad-emp').value)||{};$('ad-name').value=e.name||'';$('ad-role').value=e.role||'';renderSched(e);$('ad-am').value=(e.am||[]).join('\n');$('ad-pm').value=(e.pm||[]).join('\n');msg('ad-emsg','')};
+$('ad-emp').onchange=async()=>{const id=$('ad-emp').value;$('ad-pin').value='';if(id){try{const p=await db.doc('pins/'+id).get();$('ad-pin').value=p.exists?p.data().pin:''}catch{}}const e=emps.get($('ad-emp').value)||{};$('ad-name').value=e.name||'';$('ad-role').value=e.role||'';renderSched(e);renderMode(e);$('ad-duties').value=(e.duties||[]).join('\n');$('ad-am').value=(e.am||[]).join('\n');$('ad-pm').value=(e.pm||[]).join('\n');msg('ad-emsg','')};
 $('ad-pingen').onclick=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);$('ad-pin').value=String(100000+a[0]%900000)};
 $('ad-save').onclick=async()=>{
   const name=$('ad-name').value.trim();if(!name){msg('ad-emsg','Нэрээ бичнэ үү.','err');return}
   const id=$('ad-emp').value||('e'+Date.now().toString(36));
   const pin=$('ad-pin').value.trim();if(pin&&!/^\d{4,12}$/.test(pin)){msg('ad-emsg','PIN код 4–12 оронтой тоо байна.','err');return}
   if(!$('ad-emp').value&&!pin){msg('ad-emsg','Шинэ ажилтанд PIN код өгнө үү.','err');return}
-  try{if(pin)await db.doc('pins/'+id).set({pin});await db.doc('emps/'+id).set({name,role:$('ad-role').value.trim(),sched:readSched(),am:lines($('ad-am').value),pm:lines($('ad-pm').value)});$('ad-emp').value=id;renderAdEmp();$('ad-emp').value=id;msg('ad-emsg','Хадгаллаа.','ok')}
+  const mode=$('ad-mode').value==='rot'?'rot':'week';if(mode==='rot'&&!$('ad-rfrom').value){msg('ad-emsg','Ээлжийн эхний ажлын өдрийг сонгоно уу.','err');return}
+  try{if(pin)await db.doc('pins/'+id).set({pin});await db.doc('emps/'+id).set({name,role:$('ad-role').value.trim(),mode,rot:mode==='rot'?readRot():null,sched:readSched(),duties:lines($('ad-duties').value),am:lines($('ad-am').value),pm:lines($('ad-pm').value)});$('ad-emp').value=id;renderAdEmp();$('ad-emp').value=id;msg('ad-emsg','Хадгаллаа.','ok')}
   catch(e){msg('ad-emsg','Хадгалж чадсангүй ('+e.code+')','err')}
 };
 let empDelArm=0;
@@ -857,13 +949,15 @@ $('ad-xls').onclick=async()=>{
   msg('ad-msg','Сарын ирц уншиж байна…');
   try{
     const s=await db.collection('att').where('day','>=',ym+'01').where('day','<=',ym+'31').get();
+    try{const sw=await db.collection('swaps').where('day','>=',ym+'01').where('day','<=',ym+'31').get();idxSwaps(sw.docs.map(x=>x.data()))}catch{}
     const m=new Map();for(const d of s.docs){const r=d.data();const k=r.day+'|'+r.emp;const o=m.get(k)||{day:r.day,emp:r.emp,name:r.name};o[r.type]=r;m.set(k,o)}
-    const rows=[['Огноо','Ажилтан','Албан тушаал','Ирсэн','Ирсэн байршил','Явсан','Явсан байршил','Ажилласан цаг','Хоцролт (мин)','Өглөөний чеклист','Оройн чеклист']];
+    const rows=[['Огноо','Ажилтан','Албан тушаал','Ирсэн','Ирсэн байршил','Үүрэг','Явсан','Явсан байршил','Хуваарь','Ажилласан цаг','Хоцролт (мин)','Эрт явсан (мин)','Өглөөний чеклист','Оройн чеклист']];
     for(const o of [...m.values()].sort((a,b)=>a.day.localeCompare(b.day)||String(a.name).localeCompare(String(b.name)))){
       const e=emps.get(o.emp)||{};const hrs=o.in&&o.out?Math.round((o.out.t-o.in.t)/36e5*100)/100:'';
       let lt='';const ss=o.in&&schedFor(e,o.in.t).s;if(ss){const[h,mm]=ss.split(':').map(Number);const d=new Date(o.in.t);lt=Math.max(0,d.getHours()*60+d.getMinutes()-(h*60+mm))}
+      const sc=schedFor(e,(o.in||o.out).t);const plan=sc.off?'Амралт':sc.s?`${sc.s}–${sc.e||'?'}`:'';let el='';if(o.out&&sc.e){const[h,mm]=sc.e.split(':').map(Number);const d=new Date(o.out.t);el=Math.max(0,h*60+mm-(d.getHours()*60+d.getMinutes()))}
       const pr=(r,it)=>r?`${(it||[]).filter((_,j)=>(r.done||{})[j]).length}/${(it||[]).length}`:'';
-      rows.push([dlabel(o.day),e.name||o.name,e.role||'',o.in?hm(o.in.t):'',o.in?.loc||'',o.out?hm(o.out.t):'',o.out?.loc||'',hrs,lt,pr(o.in,e.am),pr(o.out,e.pm)]);
+      rows.push([dlabel(o.day),e.name||o.name,e.role||'',o.in?hm(o.in.t):'',o.in?.loc||'',o.in?.duty||'',o.out?hm(o.out.t):'',o.out?.loc||'',plan,hrs,lt,el,pr(o.in,e.am),pr(o.out,e.pm)]);
     }
     const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Ирц');
     await saveFile(`Ирц_${ym}.xlsx`,wb);msg('ad-msg','');
