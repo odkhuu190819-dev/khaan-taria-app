@@ -975,12 +975,13 @@ $('hk-list').addEventListener('click',async ev=>{const a=ev.target.closest('[dat
 let pendingBook='';
 const vatOf=(tot)=>hotel&&hotel.vatIncl===false?Math.round(tot*0.1):Math.round(tot/11);
 function isHotelStaff(){return /буудал|зочид/i.test((emps.get(devEmp)||{}).role||'')}
+const DEF_DISC={ln:3,lp:10,nh:'23:00',ne:'06:00',np:20};
 const hmin=t=>{const[a,b]=String(t||'').split(':').map(Number);return(a||0)*60+(b||0)};
-function isNight(d=new Date()){const dc=(hotel&&hotel.disc)||{};if(!+dc.np||!dc.nh)return false;const m=d.getHours()*60+d.getMinutes(),a=hmin(dc.nh),b=hmin(dc.ne||'06:00');return a<=b?(m>=a&&m<b):(m>=a||m<b)}
-function hsCalc(){const n=Math.max(1,+$('hs-n').value||1),pr=+String($('hs-price').value).replace(/[^\d]/g,'')||0,ds=+String($('hs-disc').value).replace(/[^\d]/g,'')||0;const dc=(hotel&&hotel.disc)||{};
+function isNight(d=new Date()){const dc=(hotel&&hotel.disc)||DEF_DISC;if(!+dc.np||!dc.nh)return false;const m=d.getHours()*60+d.getMinutes(),a=hmin(dc.nh),b=hmin(dc.ne||'06:00');return a<=b?(m>=a&&m<b):(m>=a||m<b)}
+function hsCalc(){const n=Math.max(1,+$('hs-n').value||1),pr=+String($('hs-price').value).replace(/[^\d]/g,'')||0,ds=+String($('hs-disc').value).replace(/[^\d]/g,'')||0;const dc=(hotel&&hotel.disc)||DEF_DISC;
   const dLong=+dc.ln&&+dc.lp&&n>=+dc.ln?Math.round(pr*n*(+dc.lp)/100):0;const dLate=isNight()?Math.round(pr*(+dc.np)/100):0;
   const tot=Math.max(0,n*pr-ds-dLong-dLate);const vat=vatOf(tot);const gross=hotel&&hotel.vatIncl===false?tot+vat:tot;return{n,pr,ds,dLong,dLate,tot:gross,vat,net:gross-vat}}
-function renderHsSum(){const c=hsCalc();const dc=(hotel&&hotel.disc)||{};$('hs-sum').innerHTML=(c.dLong?`Урт хугацааны хөнгөлөлт (${dc.ln}+ хоног, ${dc.lp}%): −${fmt(c.dLong)}₮<br>`:'')+(c.dLate?`Шөнийн хөнгөлөлт (${dc.nh}–${dc.ne}, эхний хоног ${dc.np}%): −${fmt(c.dLate)}₮<br>`:'')+`Нийт төлөх: <b>${fmt(c.tot)}₮</b> · НӨАТ: ${fmt(c.vat)}₮ · НӨАТ-гүй: ${fmt(c.net)}₮`}
+function renderHsSum(){const c=hsCalc();const dc=(hotel&&hotel.disc)||DEF_DISC;$('hs-sum').innerHTML=(c.dLong?`Урт хугацааны хөнгөлөлт (${dc.ln}+ хоног, ${dc.lp}%): −${fmt(c.dLong)}₮<br>`:'')+(c.dLate?`Шөнийн хөнгөлөлт (${dc.nh}–${dc.ne}, эхний хоног ${dc.np}%): −${fmt(c.dLate)}₮<br>`:'')+`Нийт төлөх: <b>${fmt(c.tot)}₮</b> · НӨАТ: ${fmt(c.vat)}₮ · НӨАТ-гүй: ${fmt(c.net)}₮`}
 ['hs-n','hs-price','hs-disc'].forEach(id=>$(id).oninput=renderHsSum);
 $('hs-room').onchange=()=>{const r=(hotel.rooms||[]).find(x=>x.id===$('hs-room').value);$('hs-price').value=r?r.price:'';renderHsSum()};
 function renderSell(){
