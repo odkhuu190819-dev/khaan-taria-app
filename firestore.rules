@@ -93,6 +93,17 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Өрөөний цэвэрлэгээний төлөв, урьдчилсан захиалга
+    match /hstat/{room} { allow read, write: if member(); }
+    match /hbook/{id} {
+      allow read: if member();
+      allow create: if member() && request.resource.data.st == 'bk';
+      allow update: if isAdmin() || (isDev() && resource.data.st == 'bk'
+        && request.resource.data.st in ['done', 'cancel']
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'ct']));
+      allow delete: if isAdmin();
+    }
+
     // Ирц: ажилтан зөвхөн өөрийнхөө ирцийг бүртгэнэ, цагийг нь засаж чадахгүй
     match /att/{id} {
       allow read: if isAdmin() || (isDev() && resource.data.emp == devEmp());
