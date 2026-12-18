@@ -67,6 +67,18 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Кассчны өдрийн орлогын хуудасны зураг
+    match /rev/{id} {
+      allow read: if isAdmin() || (isDev() && resource.data.emp == devEmp());
+      allow create: if isAdmin() || (isDev() && request.resource.data.emp == devEmp()
+        && request.resource.data.uid == request.auth.uid
+        && id.matches('^[0-9]{8}_.*'));
+      allow update: if isAdmin() || (isDev() && resource.data.emp == devEmp()
+        && request.resource.data.emp == devEmp()
+        && request.resource.data.uid == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+
     // Ирц: ажилтан зөвхөн өөрийнхөө ирцийг бүртгэнэ, цагийг нь засаж чадахгүй
     match /att/{id} {
       allow read: if isAdmin() || (isDev() && resource.data.emp == devEmp());
