@@ -275,13 +275,46 @@ button.cam{background:var(--ink);color:var(--bg);border:0;border-radius:16px;fon
 
 <section id="p-hot" hidden>
   <h2 class="big" style="font-size:28px;margin:6px 0 12px">Зочид буудал</h2>
+  <div id="h-sell" hidden>
+    <div class="box" style="border-width:3px;border-color:var(--acc2)">
+      <h3 style="font-size:22px">Өрөө борлуулах</h3>
+      <p class="note" id="hs-gate"></p>
+      <div id="hs-form">
+        <div class="row"><div><label for="hs-room">Өрөө</label><select id="hs-room"></select></div><div><label for="hs-n">Хоног</label><input id="hs-n" type="number" min="1" value="1" inputmode="numeric"></div></div>
+        <div class="row"><div><label for="hs-price">Хоногийн үнэ (₮)</label><input id="hs-price" inputmode="numeric"></div><div><label for="hs-disc">Хөнгөлөлт (₮)</label><input id="hs-disc" inputmode="numeric" value="0"></div></div>
+        <div id="hs-sum" class="msg"></div>
+        <label for="hs-pay">Төлбөр хэрхэн төлсөн</label>
+        <select id="hs-pay"><option value="">— сонгоно уу —</option><option>Бэлэн</option><option>Карт (ПОС)</option><option>QPay</option><option>Дансаар шилжүүлсэн</option><option>Дараа төлөх (зээл)</option></select>
+        <label class="chk"><input type="checkbox" id="hs-eb"> <span>И-баримт олгосон</span></label>
+        <div class="row"><div><label for="hs-guest">Зочны нэр</label><input id="hs-guest"></div><div><label for="hs-phone">Утас</label><input id="hs-phone" inputmode="tel"></div></div>
+        <div class="row"><div><label for="hs-ppl">Хүний тоо</label><input id="hs-ppl" type="number" min="1" value="1" inputmode="numeric"></div><div><label for="hs-note">Тэмдэглэл</label><input id="hs-note"></div></div>
+        <button class="acc" id="hs-save" style="margin-top:10px;width:100%">Борлуулалт бүртгэх</button>
+        <div id="hs-msg"></div>
+      </div>
+    </div>
+    <div class="box"><h3>Одоо байрлаж буй зочид</h3><div id="hs-active" class="note">—</div></div>
+    <div id="hs-guides"></div>
+  </div>
   <div id="h-view"></div>
+  <div id="h-month" hidden>
+    <div class="box">
+      <h3>Сарын өрөөний борлуулалт, төлбөр тооцоо</h3>
+      <div class="row"><input type="month" id="hm-m" aria-label="Сар"><button id="hm-xls" style="flex:none">Excel татах</button></div>
+      <div id="hm-kpi" style="margin-top:10px"></div>
+      <div class="scroll"><table class="stack" style="margin-top:10px"><thead><tr><th>Огноо</th><th>Өрөө</th><th>Хоног</th><th>Зочин</th><th>Дүн</th><th>НӨАТ</th><th>Төлбөр</th><th>Ажилтан</th><th>Төлөв</th><th></th></tr></thead><tbody id="hm-rows"></tbody></table></div>
+      <div id="hm-msg"></div>
+    </div>
+  </div>
   <div id="h-admin" hidden>
     <div class="box">
       <h3>Ерөнхий мэдээлэл</h3>
       <div class="row"><div><label for="h-out">Өрөө чөлөөлөх цаг</label><input id="h-out" placeholder="12:00–12:30"></div><div><label for="h-in">Өрөө хүлээлгэн өгөх цаг</label><input id="h-in" placeholder="15:00–15:30"></div></div>
       <label for="h-rules">Буудлын дотоод журам (мөр бүрт нэг)</label><textarea id="h-rules" rows="8"></textarea>
       <label for="h-notes">Анхаарвал зохих зүйлс (мөр бүрт нэг)</label><textarea id="h-notes" rows="5"></textarea>
+      <label for="h-gin">Зочинд өрөө танилцуулах, хүлээлгэн өгөх заавар (мөр бүрт нэг)</label><textarea id="h-gin" rows="6"></textarea>
+      <label for="h-gout">Зочин гарахад өрөө хүлээн авах заавар (мөр бүрт нэг)</label><textarea id="h-gout" rows="6"></textarea>
+      <label for="h-giss">Эд зүйл үлдсэн, өрөө гэмтэлтэй үед хийх зүйл (мөр бүрт нэг)</label><textarea id="h-giss" rows="6"></textarea>
+      <label class="chk"><input type="checkbox" id="h-vat" checked> <span>Үнэ НӨАТ (10%) багтсан</span></label>
       <label for="h-kit">Өрөөнд ороход дагалдах эд зүйлс (мөр бүрт «нэр - тоо»)</label><textarea id="h-kit" rows="6" placeholder="Өрөөний түлхүүр - 1&#10;Нүүрний алчуур - 2&#10;Шампунь - 1"></textarea>
     </div>
     <div class="box">
@@ -768,7 +801,8 @@ function attInit(){
   db.doc('attcfg/main').onSnapshot(s=>{attCfg=s.exists?s.data():null;drawQR();if(myEmp&&emps.size)renderMe()},()=>{});
   $('a-admin').hidden=!isAdmin;
   subSwaps();
-  db.doc('hotel/main').onSnapshot(s=>{hotel=s.exists?s.data():{checkout:'12:00–12:30',checkin:'15:00–15:30',rules:'Өрөөг 12:00–12:30-д чөлөөлнө\n15:00–15:30-аас өрөө хүлээлгэн өгнө\nӨрөөнд тамхи татахгүй\nОрой 23:00 цагаас хойш чимээгүй байна\nӨрөөний эд зүйлсийг гэмтээсэн бол үнийг төлнө',rooms:[],notes:'Зочны бичиг баримтыг шалгаж бүртгэнэ\nӨрөөнд үлдсэн эд зүйлсийг ээлжийн дэвтэрт бичиж хадгална\nГэмтэл, дутагдлыг даруй мэдэгдэнэ',kit:[{name:'Өрөөний түлхүүр',qty:1},{name:'Нүүрний алчуур',qty:2},{name:'Биеийн алчуур',qty:2},{name:'Шампунь',qty:1},{name:'Саван',qty:1},{name:'Шүдний сойз, оо',qty:1},{name:'Шаахай',qty:2}]};renderHotel()},()=>{});
+  $('hm-m').value=dlabel(dkey()).slice(0,7);if(isAdmin)subMonth();
+  db.doc('hotel/main').onSnapshot(s=>{hotel=s.exists?s.data():{checkout:'12:00–12:30',checkin:'15:00–15:30',rules:'Өрөөг 12:00–12:30-д чөлөөлнө\n15:00–15:30-аас өрөө хүлээлгэн өгнө\nӨрөөнд тамхи татахгүй\nОрой 23:00 цагаас хойш чимээгүй байна\nӨрөөний эд зүйлсийг гэмтээсэн бол үнийг төлнө',rooms:[],vatIncl:true,gin:DEF_GIN,gout:DEF_GOUT,giss:DEF_GISS,notes:'Зочны бичиг баримтыг шалгаж бүртгэнэ\nӨрөөнд үлдсэн эд зүйлсийг ээлжийн дэвтэрт бичиж хадгална\nГэмтэл, дутагдлыг даруй мэдэгдэнэ',kit:[{name:'Өрөөний түлхүүр',qty:1},{name:'Нүүрний алчуур',qty:2},{name:'Биеийн алчуур',qty:2},{name:'Шампунь',qty:1},{name:'Саван',qty:1},{name:'Шүдний сойз, оо',qty:1},{name:'Шаахай',qty:2}]};renderHotel()},()=>{});
   db.doc('attcfg/memos').onSnapshot(s=>{if(!s.exists&&isAdmin){db.doc('attcfg/memos').set({list:DEF_MEMOS,at:Date.now()}).catch(()=>{})}memos=s.exists&&Array.isArray(s.data().list)?s.data().list:DEF_MEMOS.map(x=>({...x}));renderMemos();renderEmpMemos(emps.get($('ad-emp').value)||{});if(myEmp&&emps.size)renderMe()},()=>{});
   db.doc('attcfg/shifts').onSnapshot(s=>{if(!s.exists&&isAdmin){db.doc('attcfg/shifts').set({list:DEF_SHIFTS,at:Date.now()}).catch(()=>{});}shifts=s.exists&&Array.isArray(s.data().list)?s.data().list:DEF_SHIFTS.map(x=>({...x}));renderShifts();renderShiftSel();if(myEmp&&emps.size)renderMe();renderSwap();renderAdDay()},()=>{shifts=DEF_SHIFTS.map(x=>({...x}));renderShifts();renderShiftSel()});
   if(isAdmin){$('ad-date').value=dlabel(dkey());subAd()}
@@ -820,7 +854,7 @@ function renderMe(){
   if(i&&!o&&pm.length)h+=checklist('in','Явахаасаа өмнө эдгээрийг сайн шалгаарай',pm,i,'p',true)+(pmLeft(e,i)?`<p class="note" style="font-size:18px">Бүгдийг нь тэмдэглэсний дараа «Явлаа» товч идэвхжинэ.</p>`:'');
   if(i)h+=checklist('in','Өнөөдрийн ажил, чеклист',CL(e.am),i);
   if(o)h+=checklist('out','Явахаас өмнө шалгасан',pm,o);
-  $('a-lists').innerHTML=h;renderSwap();
+  $('a-lists').innerHTML=h;renderSwap();if(hotel)renderSell();
   const mm=memos.filter(m=>(e.memos||[]).includes(m.id)||(i&&i.duty&&m.name===i.duty));
   $('a-memo').innerHTML=mm.length?`<div class="box" style="margin-top:12px"><h3>Санамж</h3>${mm.map(m=>`<p style="margin:6px 0 2px"><b>${esc(m.name)}</b></p>${lines(m.text).map(t=>`<div style="margin:2px 0">• ${esc(t)}</div>`).join('')}`).join('')}</div>`:'';
   tryHash();
@@ -898,11 +932,70 @@ $('a-file').onchange=async e=>{
 };
 
 /* ----- hotel ----- */
+const DEF_GIN='Зочныг эелдгээр угтаж, бичиг баримтыг шалгаж бүртгэнэ\nӨрөөний үнэ, хоног, төлбөрийг тохиролцож урьдчилан авна, И-баримт олгоно\nӨрөө хүлээлгэн өгөх цаг 15:00–15:30, чөлөөлөх цаг 12:00–12:30 гэдгийг хэлнэ\nДотоод журмыг товч танилцуулна (тамхи, чимээ, гэмтэл)\nӨрөөнд хамт орж гэрэл, халаалт, ус, Wi-Fi, ТВ-г үзүүлнэ\nДагалдах эд зүйлсийг (түлхүүр, алчуур г.м.) тоолж хүлээлгэн өгнө\nЯаралтай үед холбогдох утсыг хэлж өгнө';
+const DEF_GOUT='Зочныг гарахад өрөөнд хамт орж шалгана\nӨрөөний эд зүйлсийн бүртгэлтэй тулгаж бүрэн эсэхийг шалгана\nДагалдах эд зүйлс (түлхүүр, алчуур г.м.)-ийг тоолж буцааж авна\nГэмтэл, бохирдол, дутагдал байгаа эсэхийг шалгана\nТөлбөр бүрэн төлөгдсөн эсэхийг шалгана\nПрограммд «Гарсан» дарж өрөөний байдлыг тэмдэглэнэ\nӨрөөг цэвэрлэгээнд хүлээлгэж өгнө';
+const DEF_GISS='Эд зүйл үлдсэн бол: зураг авч, ээлжийн дэвтэрт огноо, өрөө, юу үлдсэнийг бичнэ, хаяглаад хадгална, зочинтой холбогдоно\nӨрөө гэмтэлтэй бол: зочин байгаа үед хамт үзэж, зураг авна\nГэмтлийн үнийг журмын дагуу зочноос нөхөн төлүүлнэ, баримт өгнө\nШийдэж чадахгүй бол удирдлагад даруй мэдэгдэнэ\nПрограммд «Гарсан» дарахдаа «Эд зүйл үлдсэн» эсвэл «Гэмтэлтэй» гэж тэмдэглэж тайлбар бичнэ';
+let hsales=[],unsubHs=null,hmUnsub=null,hmRows=[];
+const vatOf=(tot)=>hotel&&hotel.vatIncl===false?Math.round(tot*0.1):Math.round(tot/11);
+function isHotelStaff(){return /буудал|зочид/i.test((emps.get(devEmp)||{}).role||'')}
+function hsCalc(){const n=Math.max(1,+$('hs-n').value||1),pr=+String($('hs-price').value).replace(/[^\d]/g,'')||0,ds=+String($('hs-disc').value).replace(/[^\d]/g,'')||0;const tot=Math.max(0,n*pr-ds);const vat=vatOf(tot);const gross=hotel&&hotel.vatIncl===false?tot+vat:tot;return{n,pr,ds,tot:gross,vat,net:gross-vat}}
+function renderHsSum(){const c=hsCalc();$('hs-sum').innerHTML=`Нийт төлөх: <b>${fmt(c.tot)}₮</b> · НӨАТ: ${fmt(c.vat)}₮ · НӨАТ-гүй: ${fmt(c.net)}₮`}
+['hs-n','hs-price','hs-disc'].forEach(id=>$(id).oninput=renderHsSum);
+$('hs-room').onchange=()=>{const r=(hotel.rooms||[]).find(x=>x.id===$('hs-room').value);$('hs-price').value=r?r.price:'';renderHsSum()};
+function renderSell(){
+  const show=isAdmin||isHotelStaff();$('h-sell').hidden=!show;if(!show)return;
+  if(!unsubHs){const d=new Date();d.setDate(d.getDate()-60);unsubHs=db.collection('hsales').where('day','>=',dkey(d)).onSnapshot(s=>{hsales=s.docs.map(x=>({id:x.id,...x.data()}));renderSell()},e=>msg('hs-msg','Борлуулалт уншиж чадсангүй ('+e.code+')','err'))}
+  const i=attToday.get('in'),o=attToday.get('out');const can=isAdmin||(i&&!o);
+  $('hs-form').hidden=!can;$('hs-gate').textContent=can?'':'Борлуулалт бүртгэхийн тулд эхлээд «Ирц» цэсээр QR уншуулж ирснээ бүртгүүлнэ үү.';
+  const busy=new Set(hsales.filter(x=>x.st==='in').map(x=>x.room));
+  const cur=$('hs-room').value;$('hs-room').innerHTML='<option value="">— өрөө сонгоно уу —</option>'+(hotel.rooms||[]).map(r=>`<option value="${esc(r.id)}" ${busy.has(r.id)?'disabled':''}>№${esc(r.no)} · ${+r.beds||0} ор · ${fmt(+r.price||0)}₮${busy.has(r.id)?' (зочинтой)':''}</option>`).join('');if(cur)$('hs-room').value=cur;
+  renderHsSum();
+  const act=hsales.filter(x=>x.st==='in').sort((a,b)=>a.t-b.t);
+  $('hs-active').innerHTML=act.length?act.map(x=>`<div class="box" style="margin:8px 0" data-hs="${esc(x.id)}"><b>№${esc(x.roomNo)}</b> · ${esc(x.guest||'Зочин')} · ${x.n} хоног · ${fmt(x.tot)}₮ (${esc(x.pay)})<br><small class="note">Орсон: ${dlabel(x.day)} ${hm(x.t)} · Гарах: ${dlabel(dkey(new Date(dk2d(x.day).getTime()+x.n*864e5)))} ${esc((hotel.checkout||'12:00').split(/[–-]/)[0])}</small>
+    ${can?`<div class="row" style="margin-top:6px"><select data-cond aria-label="Өрөөний байдал"><option value="ok">Өрөө хэвийн</option><option value="left">Эд зүйл үлдсэн</option><option value="dmg">Гэмтэлтэй / асуудалтай</option></select><input data-cnote placeholder="Тайлбар (заавал биш)"></div><button type="button" class="pri" data-hsout style="margin-top:6px;width:100%">Зочин гарсан, өрөөг хүлээн авлаа</button>`:''}</div>`).join(''):'Одоо байрлаж буй зочин алга.';
+  const g=(t,k,open)=>lines(hotel[k]).length?`<details class="box" ${open?'open':''}><summary style="font-weight:700;font-size:17px">${t}</summary>${lines(hotel[k]).map(x=>`<div style="margin:4px 0">• ${esc(x)}</div>`).join('')}</details>`:'';
+  $('hs-guides').innerHTML=g('Зочинд өрөө танилцуулах, хүлээлгэн өгөх заавар','gin')+g('Зочин гарахад өрөө хүлээн авах заавар','gout')+g('Эд зүйл үлдсэн, өрөө гэмтэлтэй үед','giss');
+}
+$('hs-save').onclick=async()=>{
+  const r=(hotel.rooms||[]).find(x=>x.id===$('hs-room').value);if(!r){msg('hs-msg','Өрөөгөө сонгоно уу.','err');return}
+  const pay=$('hs-pay').value;if(!pay){msg('hs-msg','Төлбөр хэрхэн төлсөнийг сонгоно уу.','err');return}
+  const c=hsCalc();if(!c.pr){msg('hs-msg','Үнийг оруулна уу.','err');return}
+  const e=emps.get(devEmp)||{};$('hs-save').disabled=true;
+  try{await db.collection('hsales').add({day:dkey(),t:Date.now(),room:r.id,roomNo:r.no,n:c.n,price:c.pr,disc:c.ds,tot:c.tot,vat:c.vat,net:c.net,pay,ebarimt:$('hs-eb').checked,guest:$('hs-guest').value.trim(),phone:$('hs-phone').value.trim(),ppl:+$('hs-ppl').value||1,note:$('hs-note').value.trim(),st:'in',by:isAdmin&&!devEmp?'admin':devEmp,byName:isAdmin&&!devEmp?'Удирдагч':(e.name||''),uid:me});
+    for(const id of ['hs-guest','hs-phone','hs-note'])$(id).value='';$('hs-n').value=1;$('hs-disc').value=0;$('hs-pay').value='';$('hs-eb').checked=false;$('hs-room').value='';$('hs-price').value='';
+    msg('hs-msg',`№${r.no} өрөө бүртгэгдлээ: ${fmt(c.tot)}₮ (${pay}). Доорх зааврын дагуу зочинд өрөөг танилцуулна уу.`,'ok')}
+  catch(err){msg('hs-msg','Хадгалж чадсангүй ('+(err.code||err)+')','err')}
+  $('hs-save').disabled=false;
+};
+$('hs-active').addEventListener('click',async ev=>{const b=ev.target.closest('[data-hsout]');if(!b)return;const box=b.closest('[data-hs]');const cond=box.querySelector('[data-cond]').value,cn=box.querySelector('[data-cnote]').value.trim();
+  if(cond!=='ok'&&!cn){msg('hs-msg','Эд зүйл үлдсэн эсвэл гэмтэлтэй бол тайлбар бичнэ үү.','err');return}
+  b.disabled=true;const e=emps.get(devEmp)||{};
+  try{await db.doc('hsales/'+box.dataset.hs).update({st:'out',outT:Date.now(),outBy:isAdmin&&!devEmp?'admin':devEmp,outName:isAdmin&&!devEmp?'Удирдагч':(e.name||''),cond,condNote:cn});msg('hs-msg','Өрөөг хүлээн авлаа.'+(cond!=='ok'?' Зааврын дагуу ээлжийн дэвтэрт бичиж, удирдлагад мэдэгдэнэ үү.':''),'ok')}
+  catch(err){b.disabled=false;msg('hs-msg','Алдаа ('+(err.code||err)+')','err')}});
+const COND={ok:'Хэвийн',left:'Эд зүйл үлдсэн',dmg:'Гэмтэлтэй'};
+function subMonth(){if(!isAdmin)return;if(hmUnsub)hmUnsub();const ym=$('hm-m').value.replace('-','');if(!ym)return;
+  hmUnsub=db.collection('hsales').where('day','>=',ym+'01').where('day','<=',ym+'31').onSnapshot(s=>{hmRows=s.docs.map(x=>({id:x.id,...x.data()})).sort((a,b)=>a.t-b.t);renderMonth()},e=>msg('hm-msg','Уншиж чадсангүй ('+e.code+')','err'))}
+function renderMonth(){
+  const ok=hmRows.filter(x=>x.st!=='void');const sum=f=>ok.reduce((a,x)=>a+(+x[f]||0),0);
+  const byPay={};for(const x of ok)byPay[x.pay]=(byPay[x.pay]||0)+x.tot;
+  const nights=sum('n'),rooms=(hotel&&hotel.rooms||[]).length,ym=$('hm-m').value;const dim=ym?new Date(+ym.slice(0,4),+ym.slice(5,7),0).getDate():30;
+  $('hm-kpi').innerHTML=`<div class="kpis"><div><b>${fmt(sum('tot'))}₮</b><span>Нийт борлуулалт</span></div><div><b>${fmt(sum('vat'))}₮</b><span>НӨАТ</span></div><div><b>${fmt(sum('net'))}₮</b><span>НӨАТ-гүй орлого</span></div><div><b>${ok.length}</b><span>Захиалга</span></div><div><b>${fmt(nights)}</b><span>Өрөө-хоног</span></div><div><b>${rooms?Math.round(nights/(rooms*dim)*100):0}%</b><span>Дүүргэлт</span></div></div>`+
+    `<table><tbody>${Object.entries(byPay).map(([k,v])=>`<tr><td>${esc(k)}</td><td class="n">${fmt(v)}₮</td></tr>`).join('')}</tbody></table>`+(ok.some(x=>x.cond&&x.cond!=='ok')?`<p class="neg" style="margin-top:8px">Анхаарах: ${ok.filter(x=>x.cond&&x.cond!=='ok').length} удаа өрөөнд эд зүйл үлдсэн эсвэл гэмтэлтэй гэж тэмдэглэсэн.</p>`:'');
+  $('hm-rows').innerHTML=hmRows.map(x=>`<tr${x.st==='void'?' style="opacity:.5;text-decoration:line-through"':''}><td>${dlabel(x.day).slice(5)} ${hm(x.t)}</td><td>№${esc(x.roomNo)}</td><td class="n">${x.n}</td><td>${esc(x.guest||'')}${x.phone?`<br><small class="note">${esc(x.phone)}</small>`:''}</td><td class="n">${fmt(x.tot)}</td><td class="n">${fmt(x.vat)}</td><td>${esc(x.pay)}${x.ebarimt?' · И-баримт':''}</td><td>${esc(x.byName||'')}</td><td>${x.st==='in'?'Байрлаж байна':x.st==='void'?'Цуцалсан':'Гарсан · '+esc(COND[x.cond]||'')}${x.condNote?`<br><small class="note">${esc(x.condNote)}</small>`:''}</td><td>${x.st!=='void'?`<button type="button" data-hvoid="${esc(x.id)}" style="min-height:32px;padding:2px 8px;font-size:13px">Цуцлах</button>`:''}</td></tr>`).join('')||'<tr><td colspan="10" class="note">Энэ сард борлуулалт алга.</td></tr>';
+}
+let hvArm='';$('hm-rows').addEventListener('click',async ev=>{const b=ev.target.closest('[data-hvoid]');if(!b)return;if(hvArm!==b.dataset.hvoid){hvArm=b.dataset.hvoid;b.textContent='Дахин дарж батлах';return}try{await db.doc('hsales/'+b.dataset.hvoid).update({st:'void',voidT:Date.now()})}catch(e){msg('hm-msg','Алдаа ('+(e.code||e)+')','err')}});
+$('hm-m').onchange=subMonth;
+$('hm-xls').onclick=async()=>{const rows=[['Огноо','Цаг','Өрөө','Хоног','Хоногийн үнэ','Хөнгөлөлт','Нийт дүн','НӨАТ','НӨАТ-гүй','Төлбөр','И-баримт','Зочин','Утас','Хүний тоо','Ажилтан','Төлөв','Гарсан','Өрөөний байдал','Тайлбар']];
+  for(const x of hmRows)rows.push([dlabel(x.day),hm(x.t),x.roomNo,x.n,x.price,x.disc||0,x.tot,x.vat,x.net,x.pay,x.ebarimt?'Тийм':'',x.guest||'',x.phone||'',x.ppl||'',x.byName||'',x.st==='in'?'Байрлаж байна':x.st==='void'?'Цуцалсан':'Гарсан',x.outT?dlabel(dkey(new Date(x.outT)))+' '+hm(x.outT):'',COND[x.cond]||'',[x.note,x.condNote].filter(Boolean).join('; ')]);
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Борлуулалт');await saveFile(`Буудлын_борлуулалт_${$('hm-m').value}.xlsx`,wb)};
+
 let hotel=null,hRooms=[];
 const itemsOf=t=>lines(t).map(l=>{const m=l.match(/^(.*?)[\s\-–—:x×]+(\d+)\s*(ш|ширхэг)?$/i);return m?{name:m[1].trim(),qty:+m[2]}:{name:l,qty:1}});
 const itemsTxt=a=>(a||[]).map(x=>`${x.name} - ${x.qty}`).join('\n');
 function renderHotel(){
   if(!hotel)return;const h=hotel;
+  for(const k of ['gin','gout','giss'])if(h[k]==null)h[k]={gin:DEF_GIN,gout:DEF_GOUT,giss:DEF_GISS}[k];
+  renderSell();$('h-month').hidden=!isAdmin;
   $('h-view').innerHTML=`<div class="box"><p style="margin:0"><b>Өрөө чөлөөлөх:</b> ${esc(h.checkout||'—')}<br><b>Өрөө хүлээлгэн өгөх:</b> ${esc(h.checkin||'—')}</p></div>`+
    (lines(h.rules).length?`<div class="box"><h3>Дотоод журам</h3>${lines(h.rules).map(t=>`<div style="margin:3px 0">• ${esc(t)}</div>`).join('')}</div>`:'')+
    (lines(h.notes).length?`<div class="box" style="border-color:var(--acc2)"><h3>Анхаарвал зохих зүйлс</h3>${lines(h.notes).map(t=>`<div style="margin:3px 0">• ${esc(t)}</div>`).join('')}</div>`:'')+
@@ -910,7 +1003,7 @@ function renderHotel(){
    ((h.rooms||[]).length?(h.rooms||[]).map(r=>`<div class="box"><h3 style="font-size:20px">№${esc(r.no)} <span class="note">${r.size?esc(r.size)+' м² · ':''}${+r.beds||0} ор · ${fmt(+r.price||0)}₮</span></h3>${r.note?`<p class="note" style="margin:4px 0">${esc(r.note)}</p>`:''}${(r.items||[]).length?`<details><summary>Эд зүйлсийн бүртгэл (${(r.items||[]).length})</summary><table style="margin-top:6px"><tbody>${r.items.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${+x.qty}</td></tr>`).join('')}</tbody></table></details>`:''}</div>`).join(''):'<p class="note">Өрөө бүртгээгүй байна.</p>');
   $('h-admin').hidden=!isAdmin;if(!isAdmin)return;
   if(document.activeElement&&$('h-admin').contains(document.activeElement))return;
-  $('h-out').value=h.checkout||'';$('h-in').value=h.checkin||'';$('h-rules').value=h.rules||'';$('h-notes').value=h.notes||'';$('h-kit').value=itemsTxt(h.kit);hRooms=(h.rooms||[]).map(x=>({...x}));drawRooms();
+  $('h-out').value=h.checkout||'';$('h-in').value=h.checkin||'';$('h-rules').value=h.rules||'';$('h-gin').value=h.gin||'';$('h-gout').value=h.gout||'';$('h-giss').value=h.giss||'';$('h-vat').checked=h.vatIncl!==false;$('h-notes').value=h.notes||'';$('h-kit').value=itemsTxt(h.kit);hRooms=(h.rooms||[]).map(x=>({...x}));drawRooms();
 }
 function drawRooms(){$('h-rooms').innerHTML=hRooms.map((r,i)=>`<div class="box" data-ri="${i}" style="margin:8px 0">
  <div class="row"><div><label>Өрөөний дугаар</label><input data-k="no" value="${esc(r.no||'')}"></div><div><label>Хэмжээ (м²)</label><input data-k="size" inputmode="decimal" value="${esc(r.size||'')}"></div></div>
@@ -922,7 +1015,7 @@ function readRooms(){return [...$('h-rooms').querySelectorAll('[data-ri]')].map(
 $('h-add').onclick=()=>{hRooms=readRooms();hRooms.push({id:'r'+Date.now().toString(36),no:'',items:[]});drawRooms()};
 $('h-rooms').addEventListener('click',ev=>{const b=ev.target.closest('[data-rdel]');if(!b)return;hRooms=readRooms();hRooms.splice(+b.dataset.rdel,1);drawRooms()});
 $('h-save').onclick=async()=>{const rooms=readRooms();if(rooms.some(r=>!r.no)){msg('h-msg','Өрөө бүрийн дугаарыг бичнэ үү.','err');return}
-  try{await db.doc('hotel/main').set({checkout:$('h-out').value.trim(),checkin:$('h-in').value.trim(),rules:$('h-rules').value,notes:$('h-notes').value,kit:itemsOf($('h-kit').value),rooms,at:Date.now()});hRooms=rooms;$('h-save').blur();msg('h-msg','Хадгаллаа.','ok')}catch(e){msg('h-msg','Алдаа ('+(e.code||e)+')','err')}};
+  try{await db.doc('hotel/main').set({checkout:$('h-out').value.trim(),checkin:$('h-in').value.trim(),rules:$('h-rules').value,gin:$('h-gin').value,gout:$('h-gout').value,giss:$('h-giss').value,vatIncl:$('h-vat').checked,notes:$('h-notes').value,kit:itemsOf($('h-kit').value),rooms,at:Date.now()});hRooms=rooms;$('h-save').blur();msg('h-msg','Хадгаллаа.','ok')}catch(e){msg('h-msg','Алдаа ('+(e.code||e)+')','err')}};
 $('h-xls').onclick=async()=>{const h=hotel||{};const r1=[['Өрөө','Хэмжээ (м²)','Орны тоо','Үнэ (₮)','Тайлбар']];const r2=[['Өрөө','Эд зүйл','Тоо']];
   for(const r of h.rooms||[]){r1.push([r.no,r.size,r.beds,r.price,r.note]);for(const x of r.items||[])r2.push([r.no,x.name,x.qty])}
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(r1),'Өрөөнүүд');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(r2),'Эд зүйлс');

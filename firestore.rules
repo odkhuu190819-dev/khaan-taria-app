@@ -80,6 +80,19 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Зочид буудлын өрөөний борлуулалт
+    match /hsales/{id} {
+      allow read: if member();
+      allow create: if isAdmin() || (isDev() && request.resource.data.by == devEmp()
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.st == 'in');
+      allow update: if isAdmin() || (isDev() && resource.data.st == 'in'
+        && request.resource.data.st == 'out'
+        && request.resource.data.outBy == devEmp()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['st', 'outT', 'outBy', 'outName', 'cond', 'condNote']));
+      allow delete: if isAdmin();
+    }
+
     // Ирц: ажилтан зөвхөн өөрийнхөө ирцийг бүртгэнэ, цагийг нь засаж чадахгүй
     match /att/{id} {
       allow read: if isAdmin() || (isDev() && resource.data.emp == devEmp());
