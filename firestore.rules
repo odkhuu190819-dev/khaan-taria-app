@@ -37,6 +37,8 @@ service cloud.firestore {
     match /items/{x} { allow read: if member(); allow write: if isAdmin(); }
     match /attcfg/{x} { allow read: if member(); allow write: if isAdmin(); }
     match /hotel/{x} { allow read: if member(); allow write: if isAdmin(); }
+    // Зочдод нээлттэй танилцуулга (нэвтрэлтгүй уншина)
+    match /pub/{x} { allow read: if true; allow write: if isAdmin(); }
 
     // Тооллого: хүн бүр зөвхөн өөрийн бичлэгийг засна
     match /counts/{id} {

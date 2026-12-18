@@ -336,6 +336,17 @@ button.cam{background:var(--ink);color:var(--bg);border:0;border-radius:16px;fon
       <div id="h-rooms"></div>
       <button type="button" id="h-add" style="margin-top:8px">+ Өрөө нэмэх</button>
     </div>
+    <div class="box">
+      <h3>Зочдод зориулсан танилцуулга ба QR</h3>
+      <p class="note">Зочин энэ QR-ийг утасны камераар уншуулахад нэвтрэлтгүйгээр буудлын танилцуулга нээгдэнэ: нэр, цаг, өрөө, үнэ, өрөөнд байгаа зүйлс, журам, холбоо барих. Ажилтны заавар, эд зүйлсийн бүртгэл зочинд харагдахгүй.</p>
+      <label for="h-name">Буудлын нэр</label><input id="h-name" placeholder="Хаан Тариа зочид буудал">
+      <label for="h-intro">Товч танилцуулга</label><textarea id="h-intro" rows="3"></textarea>
+      <div class="row"><div><label for="h-phone">Утас</label><input id="h-phone" inputmode="tel"></div><div><label for="h-wifi">Wi-Fi (нэр, нууц үг, заавал биш)</label><input id="h-wifi"></div></div>
+      <label for="h-addr">Хаяг</label><input id="h-addr">
+      <label class="chk"><input type="checkbox" id="h-pprice" checked> <span>Өрөөний үнийг зочдод харуулах</span></label>
+      <canvas id="h-qr" width="340" height="390" style="background:#fff;border-radius:8px;max-width:100%;margin-top:10px"></canvas>
+      <div class="row" style="margin-top:8px"><button type="button" class="pri" id="h-qrdl">QR татах (PNG)</button><a class="btn" id="h-open" target="_blank" rel="noopener" style="text-decoration:none;text-align:center">Зочны хуудсыг нээх</a></div>
+    </div>
     <div class="row"><button class="acc" id="h-save">Хадгалах</button><button id="h-xls">Excel татах</button></div>
     <div id="h-msg"></div>
   </div>
@@ -946,6 +957,13 @@ $('a-file').onchange=async e=>{
 };
 
 /* ----- hotel ----- */
+const GUEST_URL=location.origin+location.pathname.replace(/[^/]*$/,'')+'zochin.html';
+async function pubHotel(){const h=(await db.doc('hotel/main').get()).data()||{};const dc=h.disc||{};const dt=[];if(+dc.ln&&+dc.lp)dt.push(`${dc.ln}-с дээш хоног байрлавал ${dc.lp}% хөнгөлөлттэй`);if(+dc.np&&dc.nh)dt.push(`${dc.nh}–${dc.ne||'06:00'} хооронд орвол эхний хоногт ${dc.np}% хөнгөлөлттэй`);
+  await db.doc('pub/hotel').set({name:h.name||'',intro:h.intro||'',phone:h.phone||'',wifi:h.wifi||'',address:h.address||'',checkin:h.checkin||'',checkout:h.checkout||'',rules:h.rules||'',kit:(h.kit||[]).map(x=>({name:x.name,qty:x.qty})),rooms:(h.rooms||[]).map(r=>({no:r.no,beds:r.beds,size:r.size,note:r.note,price:h.pubPrice===false?0:r.price})),discTxt:h.pubPrice===false?'':dt.join('. '),at:Date.now()})}
+async function drawGuestQR(){const c=$('h-qr');$('h-open').href=GUEST_URL;let Q;try{Q=await loadQR()}catch{return}const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);
+  const q=Q(0,'M');q.addData(GUEST_URL);q.make();const n=q.getModuleCount(),s=Math.floor(310/(n+8)),o=Math.floor((340-s*n)/2);g.fillStyle='#3f362c';for(let r=0;r<n;r++)for(let k=0;k<n;k++)if(q.isDark(r,k))g.fillRect(o+k*s,o+r*s,s,s);
+  g.font='bold 20px sans-serif';g.textAlign='center';g.fillText('Буудлын танилцуулга',170,355);g.font='15px sans-serif';g.fillText('Камераар уншуулна уу',170,378)}
+$('h-qrdl').onclick=()=>$('h-qr').toBlob(b=>dlBlob('Зочид_буудал_QR.png',b),'image/png');
 const DEF_GIN='Зочныг эелдгээр угтаж, бичиг баримтыг шалгаж бүртгэнэ\nӨрөөний үнэ, хоног, төлбөрийг тохиролцож урьдчилан авна, И-баримт олгоно\nӨрөө хүлээлгэн өгөх цаг 15:00–15:30, чөлөөлөх цаг 12:00–12:30 гэдгийг хэлнэ\nДотоод журмыг товч танилцуулна (тамхи, чимээ, гэмтэл)\nӨрөөнд хамт орж гэрэл, халаалт, ус, Wi-Fi, ТВ-г үзүүлнэ\nДагалдах эд зүйлсийг (түлхүүр, алчуур г.м.) тоолж хүлээлгэн өгнө\nЯаралтай үед холбогдох утсыг хэлж өгнө';
 const DEF_GOUT='Зочныг гарахад өрөөнд хамт орж шалгана\nӨрөөний эд зүйлсийн бүртгэлтэй тулгаж бүрэн эсэхийг шалгана\nДагалдах эд зүйлс (түлхүүр, алчуур г.м.)-ийг тоолж буцааж авна\nГэмтэл, бохирдол, дутагдал байгаа эсэхийг шалгана\nТөлбөр бүрэн төлөгдсөн эсэхийг шалгана\nПрограммд «Гарсан» дарж өрөөний байдлыг тэмдэглэнэ\nӨрөөг цэвэрлэгээнд хүлээлгэж өгнө';
 const DEF_GISS='Эд зүйл үлдсэн бол: зураг авч, ээлжийн дэвтэрт огноо, өрөө, юу үлдсэнийг бичнэ, хаяглаад хадгална, зочинтой холбогдоно\nӨрөө гэмтэлтэй бол: зочин байгаа үед хамт үзэж, зураг авна\nГэмтлийн үнийг журмын дагуу зочноос нөхөн төлүүлнэ, баримт өгнө\nШийдэж чадахгүй бол удирдлагад даруй мэдэгдэнэ\nПрограммд «Гарсан» дарахдаа «Эд зүйл үлдсэн» эсвэл «Гэмтэлтэй» гэж тэмдэглэж тайлбар бичнэ';
@@ -1048,7 +1066,7 @@ function renderHotel(){
    ((h.rooms||[]).length?(h.rooms||[]).map(r=>`<div class="box"><h3 style="font-size:20px">№${esc(r.no)} <span class="note">${r.size?esc(r.size)+' м² · ':''}${+r.beds||0} ор · ${fmt(+r.price||0)}₮</span></h3>${r.note?`<p class="note" style="margin:4px 0">${esc(r.note)}</p>`:''}${(r.items||[]).length?`<details><summary>Эд зүйлсийн бүртгэл (${(r.items||[]).length})</summary><table style="margin-top:6px"><tbody>${r.items.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${+x.qty}</td></tr>`).join('')}</tbody></table></details>`:''}</div>`).join(''):'<p class="note">Өрөө бүртгээгүй байна.</p>');
   $('h-admin').hidden=!isAdmin;if(!isAdmin)return;
   if(document.activeElement&&$('h-admin').contains(document.activeElement))return;
-  $('h-out').value=h.checkout||'';$('h-in').value=h.checkin||'';$('h-rules').value=h.rules||'';$('h-gin').value=h.gin||'';$('h-gout').value=h.gout||'';$('h-giss').value=h.giss||'';$('h-vat').checked=h.vatIncl!==false;const dc=h.disc||{};$('h-ln').value=dc.ln??3;$('h-lp').value=dc.lp??10;$('h-nh').value=dc.nh||'23:00';$('h-ne').value=dc.ne||'06:00';$('h-np').value=dc.np??20;$('h-notes').value=h.notes||'';$('h-kit').value=itemsTxt(h.kit);hRooms=(h.rooms||[]).map(x=>({...x}));drawRooms();
+  $('h-out').value=h.checkout||'';$('h-in').value=h.checkin||'';$('h-rules').value=h.rules||'';$('h-name').value=h.name||'';$('h-intro').value=h.intro||'';$('h-phone').value=h.phone||'';$('h-wifi').value=h.wifi||'';$('h-addr').value=h.address||'';$('h-pprice').checked=h.pubPrice!==false;drawGuestQR();$('h-gin').value=h.gin||'';$('h-gout').value=h.gout||'';$('h-giss').value=h.giss||'';$('h-vat').checked=h.vatIncl!==false;const dc=h.disc||{};$('h-ln').value=dc.ln??3;$('h-lp').value=dc.lp??10;$('h-nh').value=dc.nh||'23:00';$('h-ne').value=dc.ne||'06:00';$('h-np').value=dc.np??20;$('h-notes').value=h.notes||'';$('h-kit').value=itemsTxt(h.kit);hRooms=(h.rooms||[]).map(x=>({...x}));drawRooms();
 }
 function drawRooms(){$('h-rooms').innerHTML=hRooms.map((r,i)=>`<div class="box" data-ri="${i}" style="margin:8px 0">
  <div class="row"><div><label>Өрөөний дугаар</label><input data-k="no" value="${esc(r.no||'')}"></div><div><label>Хэмжээ (м²)</label><input data-k="size" inputmode="decimal" value="${esc(r.size||'')}"></div></div>
@@ -1060,7 +1078,7 @@ function readRooms(){return [...$('h-rooms').querySelectorAll('[data-ri]')].map(
 $('h-add').onclick=()=>{hRooms=readRooms();hRooms.push({id:'r'+Date.now().toString(36),no:'',items:[]});drawRooms()};
 $('h-rooms').addEventListener('click',ev=>{const b=ev.target.closest('[data-rdel]');if(!b)return;hRooms=readRooms();hRooms.splice(+b.dataset.rdel,1);drawRooms()});
 $('h-save').onclick=async()=>{const rooms=readRooms();if(rooms.some(r=>!r.no)){msg('h-msg','Өрөө бүрийн дугаарыг бичнэ үү.','err');return}
-  try{await db.doc('hotel/main').set({checkout:$('h-out').value.trim(),checkin:$('h-in').value.trim(),rules:$('h-rules').value,gin:$('h-gin').value,gout:$('h-gout').value,giss:$('h-giss').value,vatIncl:$('h-vat').checked,disc:{ln:+$('h-ln').value||0,lp:+$('h-lp').value||0,nh:$('h-nh').value,ne:$('h-ne').value,np:+$('h-np').value||0},notes:$('h-notes').value,kit:itemsOf($('h-kit').value),rooms,at:Date.now()});hRooms=rooms;$('h-save').blur();msg('h-msg','Хадгаллаа.','ok')}catch(e){msg('h-msg','Алдаа ('+(e.code||e)+')','err')}};
+  try{await db.doc('hotel/main').set({checkout:$('h-out').value.trim(),checkin:$('h-in').value.trim(),rules:$('h-rules').value,gin:$('h-gin').value,gout:$('h-gout').value,giss:$('h-giss').value,name:$('h-name').value.trim(),intro:$('h-intro').value.trim(),phone:$('h-phone').value.trim(),wifi:$('h-wifi').value.trim(),address:$('h-addr').value.trim(),pubPrice:$('h-pprice').checked,vatIncl:$('h-vat').checked,disc:{ln:+$('h-ln').value||0,lp:+$('h-lp').value||0,nh:$('h-nh').value,ne:$('h-ne').value,np:+$('h-np').value||0},notes:$('h-notes').value,kit:itemsOf($('h-kit').value),rooms,at:Date.now()});hRooms=rooms;$('h-save').blur();await pubHotel();msg('h-msg','Хадгаллаа. Зочны хуудас шинэчлэгдлээ.','ok')}catch(e){msg('h-msg','Алдаа ('+(e.code||e)+')','err')}};
 $('h-xls').onclick=async()=>{const h=hotel||{};const r1=[['Өрөө','Хэмжээ (м²)','Орны тоо','Үнэ (₮)','Тайлбар']];const r2=[['Өрөө','Эд зүйл','Тоо']];
   for(const r of h.rooms||[]){r1.push([r.no,r.size,r.beds,r.price,r.note]);for(const x of r.items||[])r2.push([r.no,x.name,x.qty])}
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(r1),'Өрөөнүүд');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(r2),'Эд зүйлс');

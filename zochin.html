@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Зочид буудал</title>
+<meta name="theme-color" content="#f0e3cc">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Sofia+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fbf8f2;--ink:#3f362c;--mut:#7d7163;--line:#ece4d7;--card:#f6f0e6;--acc:#f0e3cc;--acc2:#b8956a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Sofia Sans",system-ui,sans-serif}
+header{background:var(--acc);padding:28px 18px 22px}
+header div{max-width:760px;margin:0 auto}
+h1{font:800 38px/1.05 "Sofia Sans Condensed",sans-serif;margin:0}
+header p{margin:8px 0 0;color:#5d5246}
+main{max-width:760px;margin:0 auto;padding:16px}
+.box{background:var(--card);border-radius:16px;padding:16px;margin-bottom:14px}
+h2{font:800 24px "Sofia Sans Condensed",sans-serif;margin:0 0 8px}
+.times{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.times div{background:var(--bg);border-radius:12px;padding:10px;text-align:center}
+.times b{display:block;font:800 26px "Sofia Sans Condensed",sans-serif}
+.times span{font-size:14px;color:var(--mut)}
+.rooms{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.room{background:var(--bg);border-radius:12px;padding:12px;border:2px solid var(--line)}
+.room b{font:800 22px "Sofia Sans Condensed",sans-serif}
+.price{color:var(--acc2);font-weight:700;font-size:19px}
+ul{margin:4px 0;padding-left:20px}li{margin:4px 0}
+a.call{display:block;text-align:center;background:var(--acc2);color:#fff;text-decoration:none;font-weight:700;border-radius:12px;padding:14px;margin-top:10px;font-size:19px}
+.note{color:var(--mut);font-size:14px}
+</style>
+</head>
+<body>
+<header><div><h1 id="name">Зочид буудал</h1><p id="intro"></p></div></header>
+<main id="m"><p class="note">Ачаалж байна…</p></main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="config.js"></script>
+<script>
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L=t=>String(t||'').split('\n').map(s=>s.trim()).filter(Boolean);
+const fmt=n=>(+n||0).toLocaleString('mn-MN');
+(async()=>{
+  try{
+    firebase.initializeApp(window.FB_CONFIG);
+    const d=await firebase.firestore().doc('pub/hotel').get();
+    if(!d.exists){document.getElementById('m').innerHTML='<p class="note">Мэдээлэл удахгүй нэмэгдэнэ.</p>';return}
+    const h=d.data();document.title=h.name||'Зочид буудал';
+    document.getElementById('name').textContent=h.name||'Зочид буудал';document.getElementById('intro').textContent=h.intro||'';
+    let o=`<div class="box"><h2>Тавтай морилно уу</h2><div class="times"><div><span>Өрөө хүлээн авах</span><b>${esc(h.checkin||'—')}</b></div><div><span>Өрөө чөлөөлөх</span><b>${esc(h.checkout||'—')}</b></div></div></div>`;
+    if(h.wifi)o+=`<div class="box"><h2>Wi-Fi</h2><p style="margin:0">${esc(h.wifi)}</p></div>`;
+    if((h.rooms||[]).length)o+=`<div class="box"><h2>Өрөөнүүд</h2><div class="rooms">${h.rooms.map(r=>`<div class="room"><b>№${esc(r.no)}</b><div>${+r.beds||0} ор${r.size?' · '+esc(r.size)+' м²':''}</div>${r.note?`<div class="note">${esc(r.note)}</div>`:''}${+r.price?`<div class="price">${fmt(r.price)}₮ / хоног</div>`:''}</div>`).join('')}</div>${h.discTxt?`<p class="note" style="margin:10px 0 0">${esc(h.discTxt)}</p>`:''}</div>`;
+    if((h.kit||[]).length)o+=`<div class="box"><h2>Өрөөнд байгаа зүйлс</h2><ul>${h.kit.map(x=>`<li>${esc(x.name)}${+x.qty>1?' – '+(+x.qty):''}</li>`).join('')}</ul></div>`;
+    if(L(h.rules).length)o+=`<div class="box"><h2>Дотоод журам</h2><ul>${L(h.rules).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`;
+    if(h.phone||h.address)o+=`<div class="box"><h2>Холбоо барих</h2>${h.address?`<p style="margin:0 0 6px">${esc(h.address)}</p>`:''}${h.phone?`<a class="call" href="tel:${esc(String(h.phone).replace(/[^\d+]/g,''))}">Залгах: ${esc(h.phone)}</a>`:''}</div>`;
+    document.getElementById('m').innerHTML=o;
+  }catch(e){document.getElementById('m').innerHTML='<p class="note">Мэдээлэл ачаалж чадсангүй. Интернэтээ шалгаад дахин оролдоно уу.</p>'}
+})();
+</script>
+</body>
+</html>
