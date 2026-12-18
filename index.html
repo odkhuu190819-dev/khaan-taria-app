@@ -93,6 +93,7 @@ button.cam{background:var(--ink);color:var(--bg);border:0;border-radius:16px;fon
     <button role="tab" id="t-scan" aria-selected="true">Уншуулах</button>
     <button role="tab" id="t-res" aria-selected="false">Үр дүн</button>
     <button role="tab" id="t-att" aria-selected="false">Ирц</button>
+    <button role="tab" id="t-hot" aria-selected="false" hidden>Буудал</button>
     <button role="tab" id="t-adm" aria-selected="false">Удирдлага</button>
   </nav>
 </header>
@@ -272,6 +273,25 @@ button.cam{background:var(--ink);color:var(--bg);border:0;border-radius:16px;fon
   </div>
 </section>
 
+<section id="p-hot" hidden>
+  <h2 class="big" style="font-size:28px;margin:6px 0 12px">Зочид буудал</h2>
+  <div id="h-view"></div>
+  <div id="h-admin" hidden>
+    <div class="box">
+      <h3>Ерөнхий мэдээлэл</h3>
+      <div class="row"><div><label for="h-out">Өрөө чөлөөлөх цаг</label><input id="h-out" placeholder="12:00–12:30"></div><div><label for="h-in">Өрөө хүлээлгэн өгөх цаг</label><input id="h-in" placeholder="15:00–15:30"></div></div>
+      <label for="h-rules">Буудлын дотоод журам (мөр бүрт нэг)</label><textarea id="h-rules" rows="8"></textarea>
+    </div>
+    <div class="box">
+      <h3>Өрөөнүүд</h3>
+      <div id="h-rooms"></div>
+      <button type="button" id="h-add" style="margin-top:8px">+ Өрөө нэмэх</button>
+    </div>
+    <div class="row"><button class="acc" id="h-save">Хадгалах</button><button id="h-xls">Excel татах</button></div>
+    <div id="h-msg"></div>
+  </div>
+</section>
+
 <section id="p-adm" hidden>
   <div class="box" id="admonly">
     <h3>Шинэ тооллого эхлүүлэх</h3>
@@ -341,7 +361,7 @@ let unsubC=null,cur=null,itemsSid='';
 function msg(el,text,kind){const e=$(el);e.innerHTML=text?`<div class="msg ${kind||''}">${esc(text)}</div>`:''}
 
 /* ---------- tabs ---------- */
-const tabs=['scan','res','att','adm'];
+const tabs=['scan','res','att','hot','adm'];
 function show(t){tabs.forEach(x=>{$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).hidden=x!==t});if(t==='res')renderRes();try{localStorage.setItem('tl-tab',t)}catch{}}
 tabs.forEach(x=>$('t-'+x).onclick=()=>show(x));
 
@@ -409,7 +429,8 @@ function startApp(){
 function setWho(){$('who').textContent=isAdmin?'Удирдагч':(emps.get(devEmp)?.name||'Ажилтан');myName=isAdmin?'Удирдагч':(emps.get(devEmp)?.name||'')}
 
 function staffTabs(){
-  if(isAdmin){for(const x of ['scan','res','adm'])$('t-'+x).hidden=false;$('sessbar').hidden=false;return}
+  if(isAdmin){for(const x of ['scan','res','adm','hot'])$('t-'+x).hidden=false;$('sessbar').hidden=false;return}
+  $('t-hot').hidden=!/буудал|зочид/i.test((emps.get(devEmp)||{}).role||'');
   const open=[...sessions.values()].some(v=>v.status!=='closed');
   $('t-scan').hidden=!open;$('t-res').hidden=!open;$('t-adm').hidden=true;$('sessbar').hidden=!open;
   const cur=tabs.find(x=>$('t-'+x).getAttribute('aria-selected')==='true');
@@ -741,10 +762,11 @@ const dlabel=k=>`${k.slice(0,4)}-${k.slice(4,6)}-${k.slice(6)}`;
 const lines=t=>String(t||'').split('\n').map(s=>s.trim()).filter(Boolean);
 const CL=a=>{a=a||[];return a.length===1&&/[,;]/.test(a[0])?a[0].split(/[,;]/).map(s=>s.trim()).filter(Boolean):a};
 function attInit(){
-  db.collection('emps').onSnapshot(s=>{emps=new Map(s.docs.map(d=>[d.id,{...d.data(),_id:d.id}]));setWho();renderSwap();renderAttPick();renderAdEmp();renderAdDay()},e=>msg('a-msg','Ажилтны жагсаалт уншиж чадсангүй ('+e.code+')','err'));
+  db.collection('emps').onSnapshot(s=>{emps=new Map(s.docs.map(d=>[d.id,{...d.data(),_id:d.id}]));setWho();staffTabs();renderSwap();renderAttPick();renderAdEmp();renderAdDay()},e=>msg('a-msg','Ажилтны жагсаалт уншиж чадсангүй ('+e.code+')','err'));
   db.doc('attcfg/main').onSnapshot(s=>{attCfg=s.exists?s.data():null;drawQR();if(myEmp&&emps.size)renderMe()},()=>{});
   $('a-admin').hidden=!isAdmin;
   subSwaps();
+  db.doc('hotel/main').onSnapshot(s=>{hotel=s.exists?s.data():{checkout:'12:00–12:30',checkin:'15:00–15:30',rules:'Өрөөг 12:00–12:30-д чөлөөлнө\n15:00–15:30-аас өрөө хүлээлгэн өгнө\nӨрөөнд тамхи татахгүй\nОрой 23:00 цагаас хойш чимээгүй байна\nӨрөөний эд зүйлсийг гэмтээсэн бол үнийг төлнө',rooms:[]};renderHotel()},()=>{});
   db.doc('attcfg/memos').onSnapshot(s=>{if(!s.exists&&isAdmin){db.doc('attcfg/memos').set({list:DEF_MEMOS,at:Date.now()}).catch(()=>{})}memos=s.exists&&Array.isArray(s.data().list)?s.data().list:DEF_MEMOS.map(x=>({...x}));renderMemos();renderEmpMemos(emps.get($('ad-emp').value)||{});if(myEmp&&emps.size)renderMe()},()=>{});
   db.doc('attcfg/shifts').onSnapshot(s=>{if(!s.exists&&isAdmin){db.doc('attcfg/shifts').set({list:DEF_SHIFTS,at:Date.now()}).catch(()=>{});}shifts=s.exists&&Array.isArray(s.data().list)?s.data().list:DEF_SHIFTS.map(x=>({...x}));renderShifts();renderShiftSel();if(myEmp&&emps.size)renderMe();renderSwap();renderAdDay()},()=>{shifts=DEF_SHIFTS.map(x=>({...x}));renderShifts();renderShiftSel()});
   if(isAdmin){$('ad-date').value=dlabel(dkey());subAd()}
@@ -872,6 +894,36 @@ $('a-file').onchange=async e=>{
     flow=null;setTimeout(()=>{$('a-flow').hidden=true},1500);
   }catch(err){msg('a-msg','Хадгалж чадсангүй ('+(err.code||err)+')','err')}
 };
+
+/* ----- hotel ----- */
+let hotel=null,hRooms=[];
+const itemsOf=t=>lines(t).map(l=>{const m=l.match(/^(.*?)[\s\-–—:x×]+(\d+)\s*(ш|ширхэг)?$/i);return m?{name:m[1].trim(),qty:+m[2]}:{name:l,qty:1}});
+const itemsTxt=a=>(a||[]).map(x=>`${x.name} - ${x.qty}`).join('\n');
+function renderHotel(){
+  if(!hotel)return;const h=hotel;
+  $('h-view').innerHTML=`<div class="box"><p style="margin:0"><b>Өрөө чөлөөлөх:</b> ${esc(h.checkout||'—')}<br><b>Өрөө хүлээлгэн өгөх:</b> ${esc(h.checkin||'—')}</p></div>`+
+   (lines(h.rules).length?`<div class="box"><h3>Дотоод журам</h3>${lines(h.rules).map(t=>`<div style="margin:3px 0">• ${esc(t)}</div>`).join('')}</div>`:'')+
+   ((h.rooms||[]).length?(h.rooms||[]).map(r=>`<div class="box"><h3 style="font-size:20px">№${esc(r.no)} <span class="note">${r.size?esc(r.size)+' м² · ':''}${+r.beds||0} ор · ${fmt(+r.price||0)}₮</span></h3>${r.note?`<p class="note" style="margin:4px 0">${esc(r.note)}</p>`:''}${(r.items||[]).length?`<details><summary>Эд зүйлсийн бүртгэл (${(r.items||[]).length})</summary><table style="margin-top:6px"><tbody>${r.items.map(x=>`<tr><td>${esc(x.name)}</td><td class="n">${+x.qty}</td></tr>`).join('')}</tbody></table></details>`:''}</div>`).join(''):'<p class="note">Өрөө бүртгээгүй байна.</p>');
+  $('h-admin').hidden=!isAdmin;if(!isAdmin)return;
+  if(document.activeElement&&$('h-admin').contains(document.activeElement))return;
+  $('h-out').value=h.checkout||'';$('h-in').value=h.checkin||'';$('h-rules').value=h.rules||'';hRooms=(h.rooms||[]).map(x=>({...x}));drawRooms();
+}
+function drawRooms(){$('h-rooms').innerHTML=hRooms.map((r,i)=>`<div class="box" data-ri="${i}" style="margin:8px 0">
+ <div class="row"><div><label>Өрөөний дугаар</label><input data-k="no" value="${esc(r.no||'')}"></div><div><label>Хэмжээ (м²)</label><input data-k="size" inputmode="decimal" value="${esc(r.size||'')}"></div></div>
+ <div class="row"><div><label>Орны тоо</label><input data-k="beds" type="number" min="0" value="${esc(r.beds??'')}"></div><div><label>Үнэ (₮, хоногоор)</label><input data-k="price" inputmode="numeric" value="${esc(r.price??'')}"></div></div>
+ <label>Тайлбар (төрөл, онцлог)</label><input data-k="note" value="${esc(r.note||'')}" placeholder="Жишээ: Люкс, 2 өрөө, ванн">
+ <label>Эд зүйлсийн бүртгэл (мөр бүрт «нэр - тоо»)</label><textarea data-k="items" rows="6" placeholder="Ор - 2&#10;Зурагт - 1&#10;Цагаан даавуу - 4">${esc(itemsTxt(r.items))}</textarea>
+ <button type="button" data-rdel="${i}" style="margin-top:8px">Өрөөг хасах</button></div>`).join('')||'<p class="note">Өрөө алга. «+ Өрөө нэмэх» дарна уу.</p>'}
+function readRooms(){return [...$('h-rooms').querySelectorAll('[data-ri]')].map(b=>{const g=k=>b.querySelector(`[data-k=${k}]`).value.trim();return{id:hRooms[+b.dataset.ri].id,no:g('no'),size:g('size'),beds:+g('beds')||0,price:+g('price').replace(/[^\d]/g,'')||0,note:g('note'),items:itemsOf(g('items'))}})}
+$('h-add').onclick=()=>{hRooms=readRooms();hRooms.push({id:'r'+Date.now().toString(36),no:'',items:[]});drawRooms()};
+$('h-rooms').addEventListener('click',ev=>{const b=ev.target.closest('[data-rdel]');if(!b)return;hRooms=readRooms();hRooms.splice(+b.dataset.rdel,1);drawRooms()});
+$('h-save').onclick=async()=>{const rooms=readRooms();if(rooms.some(r=>!r.no)){msg('h-msg','Өрөө бүрийн дугаарыг бичнэ үү.','err');return}
+  try{await db.doc('hotel/main').set({checkout:$('h-out').value.trim(),checkin:$('h-in').value.trim(),rules:$('h-rules').value,rooms,at:Date.now()});hRooms=rooms;$('h-save').blur();msg('h-msg','Хадгаллаа.','ok')}catch(e){msg('h-msg','Алдаа ('+(e.code||e)+')','err')}};
+$('h-xls').onclick=async()=>{const h=hotel||{};const r1=[['Өрөө','Хэмжээ (м²)','Орны тоо','Үнэ (₮)','Тайлбар']];const r2=[['Өрөө','Эд зүйл','Тоо']];
+  for(const r of h.rooms||[]){r1.push([r.no,r.size,r.beds,r.price,r.note]);for(const x of r.items||[])r2.push([r.no,x.name,x.qty])}
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(r1),'Өрөөнүүд');XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(r2),'Эд зүйлс');
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Өрөө чөлөөлөх',h.checkout||''],['Өрөө хүлээлгэн өгөх',h.checkin||''],[],['Дотоод журам'],...lines(h.rules).map(t=>[t])]),'Журам');
+  await saveFile('Зочид_буудлын_өрөөнүүд.xlsx',wb)};
 
 /* ----- shift swaps ----- */
 let swaps=[],swapOk=new Map(),unsubSw=null,swOpen=false;
