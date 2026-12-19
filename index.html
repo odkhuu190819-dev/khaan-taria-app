@@ -19,6 +19,7 @@ header{background:var(--acc);color:var(--hd);padding:14px 16px 0}
 header .top{display:flex;align-items:center;gap:12px;max-width:900px;margin:0 auto}
 header h1{font-size:34px;flex:1}
 header .who{font-size:14px;text-align:right}
+#sessbar[hidden]{display:none}
 #sessbar{max-width:900px;margin:6px auto 0;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #sessbar select{font:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:0;background:#fbfbf8;color:#3f362c;max-width:100%}
 nav{display:flex;max-width:900px;margin:10px auto 0;overflow-x:auto;scrollbar-width:none}
@@ -88,7 +89,7 @@ button.cam{background:var(--ink);color:var(--bg);border:0;border-radius:16px;fon
 <body>
 <header>
   <div class="top"><h1>ХААН ТАРИА</h1><div class="who"><span id="who">Холбогдож байна…</span><br><button id="logout" hidden style="min-height:32px;padding:2px 10px;font-size:13px;border-color:#3f362c;background:transparent;color:#3f362c">Гарах</button></div></div>
-  <div id="sessbar"><span>Тооллого:</span><select id="sess" aria-label="Тооллого сонгох"><option value="">— байхгүй —</option></select><span id="sessinfo"></span></div>
+  <div id="sessbar" hidden><span>Тооллого:</span><select id="sess" aria-label="Тооллого сонгох"><option value="">— байхгүй —</option></select><span id="sessinfo"></span></div>
   <nav role="tablist" id="nav">
     <button role="tab" id="t-scan" aria-selected="true">Уншуулах</button>
     <button role="tab" id="t-res" aria-selected="false">Үр дүн</button>
@@ -502,7 +503,7 @@ function startApp(){
 function setWho(){$('who').textContent=isAdmin?'Удирдагч':(emps.get(devEmp)?.name||'Ажилтан');myName=isAdmin?'Удирдагч':(emps.get(devEmp)?.name||'')}
 
 function staffTabs(){
-  if(isAdmin){for(const x of ['scan','res','adm','hot'])$('t-'+x).hidden=false;$('sessbar').hidden=false;return}
+  if(isAdmin){for(const x of ['scan','res','adm','hot'])$('t-'+x).hidden=false;$('sessbar').hidden=![...sessions.values()].some(v=>v.status!=='closed');return}
   $('t-hot').hidden=!/буудал|зочид/i.test((emps.get(devEmp)||{}).role||'');
   const open=[...sessions.values()].some(v=>v.status!=='closed');
   $('t-scan').hidden=!open;$('t-res').hidden=!open;$('t-adm').hidden=true;$('sessbar').hidden=!open;
