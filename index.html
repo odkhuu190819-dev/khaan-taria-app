@@ -21,8 +21,8 @@ header h1{font-size:34px;flex:1}
 header .who{font-size:14px;text-align:right}
 #sessbar{max-width:900px;margin:6px auto 0;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #sessbar select{font:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:0;background:#fbfbf8;color:#3f362c;max-width:100%}
-nav{display:flex;max-width:900px;margin:10px auto 0}
-nav button{flex:1;font:700 16px "Sofia Sans",sans-serif;background:none;border:0;color:var(--hd);padding:12px 4px;border-bottom:4px solid transparent;min-height:48px;cursor:pointer}
+nav{display:flex;max-width:900px;margin:10px auto 0;overflow-x:auto;scrollbar-width:none}
+nav button{flex:1 0 auto;font:700 16px "Sofia Sans",sans-serif;background:none;border:0;color:var(--hd);padding:12px 4px;border-bottom:4px solid transparent;min-height:48px;cursor:pointer}
 nav button[aria-selected=true]{border-color:var(--hd)}
 main{max-width:900px;margin:0 auto;padding:16px}
 [hidden]{display:none!important}
@@ -94,6 +94,7 @@ button.cam{background:var(--ink);color:var(--bg);border:0;border-radius:16px;fon
     <button role="tab" id="t-res" aria-selected="false">Үр дүн</button>
     <button role="tab" id="t-att" aria-selected="false">Ирц</button>
     <button role="tab" id="t-hot" aria-selected="false" hidden>Буудал</button>
+    <button role="tab" id="t-tip" aria-selected="false">Зөвлөмж</button>
     <button role="tab" id="t-adm" aria-selected="false">Удирдлага</button>
   </nav>
 </header>
@@ -352,6 +353,18 @@ button.cam{background:var(--ink);color:var(--bg);border:0;border-radius:16px;fon
   </div>
 </section>
 
+<section id="p-tip" hidden>
+  <h2 class="big" style="font-size:28px;margin:6px 0 4px">Бяцхан зөвлөмж</h2>
+  <p class="note" style="margin:0 0 10px">Ажилд хэрэгтэй арга ухаан. Гарчиг дээр дарж уншина.</p>
+  <input id="tp-q" placeholder="Хайх: толбо, цонх, кофе…" aria-label="Зөвлөмж хайх">
+  <div id="tp-cats" class="row" style="margin:10px 0"></div>
+  <div id="tp-list"></div>
+  <div id="tp-admin" hidden>
+    <div class="box" style="margin-top:16px"><h3>Зөвлөмж засах (удирдагч)</h3><div id="tp-ed"></div>
+      <div class="row" style="margin-top:8px"><button type="button" id="tp-add">+ Шинэ зөвлөмж</button><button type="button" class="acc" id="tp-save">Хадгалах</button></div><div id="tp-msg"></div></div>
+  </div>
+</section>
+
 <section id="p-adm" hidden>
   <div class="box" id="admonly">
     <h3>Шинэ тооллого эхлүүлэх</h3>
@@ -421,7 +434,7 @@ let unsubC=null,cur=null,itemsSid='';
 function msg(el,text,kind){const e=$(el);e.innerHTML=text?`<div class="msg ${kind||''}">${esc(text)}</div>`:''}
 
 /* ---------- tabs ---------- */
-const tabs=['scan','res','att','hot','adm'];
+const tabs=['scan','res','att','hot','tip','adm'];
 function show(t){tabs.forEach(x=>{$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).hidden=x!==t});if(t==='res')renderRes();try{localStorage.setItem('tl-tab',t)}catch{}}
 tabs.forEach(x=>$('t-'+x).onclick=()=>show(x));
 
@@ -826,6 +839,7 @@ function attInit(){
   db.doc('attcfg/main').onSnapshot(s=>{attCfg=s.exists?s.data():null;drawQR();if(myEmp&&emps.size)renderMe()},()=>{});
   $('a-admin').hidden=!isAdmin;
   subSwaps();
+  db.doc('attcfg/tips').onSnapshot(s=>{if(!s.exists&&isAdmin){db.doc('attcfg/tips').set({list:DEF_TIPS,at:Date.now()}).catch(()=>{})}tips=s.exists&&Array.isArray(s.data().list)?s.data().list:DEF_TIPS.map(x=>({...x}));renderTips();if(isAdmin&&!($('tp-admin').contains(document.activeElement)))renderTipEd()},()=>{tips=DEF_TIPS;renderTips()});
   $('hm-m').value=dlabel(dkey()).slice(0,7);if(isAdmin)subMonth();
   db.doc('hotel/main').onSnapshot(s=>{hotel=s.exists?s.data():{checkout:'12:00–12:30',checkin:'15:00–15:30',rules:'Өрөөг 12:00–12:30-д чөлөөлнө\n15:00–15:30-аас өрөө хүлээлгэн өгнө\nӨрөөнд тамхи татахгүй\nОрой 23:00 цагаас хойш чимээгүй байна\nӨрөөний эд зүйлсийг гэмтээсэн бол үнийг төлнө',rooms:[],vatIncl:true,gin:DEF_GIN,gout:DEF_GOUT,giss:DEF_GISS,notes:'Зочны бичиг баримтыг шалгаж бүртгэнэ\nӨрөөнд үлдсэн эд зүйлсийг ээлжийн дэвтэрт бичиж хадгална\nГэмтэл, дутагдлыг даруй мэдэгдэнэ',kit:[{name:'Өрөөний түлхүүр',qty:1},{name:'Нүүрний алчуур',qty:2},{name:'Биеийн алчуур',qty:2},{name:'Шампунь',qty:1},{name:'Саван',qty:1},{name:'Шүдний сойз, оо',qty:1},{name:'Шаахай',qty:2}]};renderHotel()},()=>{});
   db.doc('attcfg/memos').onSnapshot(s=>{if(!s.exists&&isAdmin){db.doc('attcfg/memos').set({list:DEF_MEMOS,at:Date.now()}).catch(()=>{})}memos=s.exists&&Array.isArray(s.data().list)?s.data().list:DEF_MEMOS.map(x=>({...x}));renderMemos();renderEmpMemos(emps.get($('ad-emp').value)||{});if(myEmp&&emps.size)renderMe()},()=>{});
@@ -955,6 +969,35 @@ $('a-file').onchange=async e=>{
     flow=null;setTimeout(()=>{$('a-flow').hidden=true},1500);
   }catch(err){msg('a-msg','Хадгалж чадсангүй ('+(err.code||err)+')','err')}
 };
+
+/* ----- tips ----- */
+const DEF_TIPS=[
+{id:'t1',cat:'Толбо',title:'Цусны толбо',text:'Зөвхөн ХҮЙТЭН ус хэрэглэнэ. Халуун ус цусыг даавуунд бэхжүүлнэ.\nТолбыг ар талаас нь хүйтэн усаар урсгаж зайлна.\nДавстай хүйтэн усанд 30 минут дэвтээнэ.\nАрилахгүй бол цагаан даавуунд 3%-ийн устөрөгчийн хэт исэл дусааж, хөөсрөхийг нь арчина. Өнгөт даавуунд эхлээд нууц хэсэгт туршина.\nУгаалгын саван эсвэл нунтгаар зөөлөн үрээд ердийнхөөр угаана.\nТолбо бүрэн арилтал халуунд хатаах, индүүдэхгүй.'},
+{id:'t2',cat:'Толбо',title:'Кофе, цайны толбо',text:'Аль болох хурдан ар талаас нь хүйтэн усаар урсгаж зайлна.\n1 халбага аяга таваг угаагч шингэн, 1 халбага цагаан цуу, 2 аяга бүлээн ус холино.\nЦэвэр алчуураар толбыг гаднаас нь төв рүү нь арчиж шингээнэ, үрж тараахгүй.\nЦайвар даавуунд хүчилтөрөгчтэй цайруулагч (хлоргүй) хэрэглэж болно.\nХивсэнд: эхлээд цаасан алчуураар дарж шингээгээд дээрх холимгоор арчина.'},
+{id:'t3',cat:'Толбо',title:'Тосны толбо',text:'Эхлээд цаасан алчуураар даран илүүдэл тосыг шингээнэ, үрэхгүй.\nЭрдэнэ шишийн цардуул, сод эсвэл талк нунтаг цацаж 20–30 минут байлгана. Тосыг шингээж авна.\nНунтгийг сойзоор цэвэрлээд аяга таваг угаагч шингэнийг толбон дээр түрхэж хуруугаар зөөлөн иллэнэ.\nДаавууны шошгон дээр зөвшөөрсөн хамгийн халуун усаар угаана.'},
+{id:'t4',cat:'Толбо',title:'Уруулын будгийн толбо',text:'Илүүдэл будгийг хутганы мохоо талаар болгоомжтой хусаж авна.\nДаавууг цаасан алчуур дээр толбоор нь доош харуулж тавина.\nАр талаас нь спирт эсвэл мицелляр ус шингээсэн хөвөнөөр дарж, будгийг алчуур руу шилжүүлнэ. Алчуурыг байнга солино.\nДараа нь аяга таваг угаагч шингэнээр угааж, хүйтэн усаар зайлна.'},
+{id:'t5',cat:'Толбо',title:'Лааны лав, бохь',text:'Мөс хийсэн уутаар хөлдөөгөөд хатуурсан хойно нь хусаж авна.\nЛавын үлдэгдэл дээр цаасан алчуур тавиад бүлээн индүүгээр дарж шингээнэ.'},
+{id:'t6',cat:'Толбо',title:'Бал, үзгийн толбо',text:'Доор нь цаасан алчуур тавиад спирт (эсвэл гар ариутгагч) шингээсэн хөвөнөөр дарж арчина.\nДараа нь савантай усаар угаана.'},
+{id:'t7',cat:'Цэвэрлэгээ',title:'Шил, толийг зураасгүй арчих',text:'Ус болон цагаан цууг 1:1 харьцаагаар шүршигч саванд хийнэ.\nМикрофибер алчуураар дээрээс доош "Z" хэлбэрээр арчина.\nНарны шууд гэрэлд арчихгүй. Хурдан хатаж зураас үлдээнэ.'},
+{id:'t8',cat:'Цэвэрлэгээ',title:'Цорго, данхны цагаан өнгөр (шохой)',text:'Цагаан цуу эсвэл нимбэгийн хүчлийн уусмалд дэвтээсэн алчуураар 30 минут ороож тавина.\nДанханд ус, цууг хагас хагасаар хийж буцалгаад 1 цаг байлгаад сайн зайлна.'},
+{id:'t9',cat:'Аюулгүй ажиллагаа',title:'Цэвэрлэгээний бодисыг ХОЛИХГҮЙ',text:'Хлортой цайруулагчийг цуу, хүчил, аммиактай (шил арчигч) хэзээ ч холихгүй. Хортой хий ялгарна.\nБодис хэрэглэхдээ бээлий өмсөж, агааржуулна.\nБодисыг шошготой саванд нь хадгална.'},
+{id:'t10',cat:'Буудал',title:'Ор хурдан, цэвэрхэн засах',text:'Доод даавууны булангуудыг "эмнэлгийн булан" хэлбэрээр 45°-аар нугалж матрасны доогуур шургуулна.\nДэрийг сэгсэрч, дэрний уутны нээлттэй талыг хаалганаас эсрэг харуулна.\nХөнжлийн нүүрийг зөв эргүүлэхдээ дотор талаас нь булангаас барьж эргүүлнэ.'},
+{id:'t11',cat:'Буудал',title:'Өрөөний муу үнэрийг арилгах',text:'Өрөөг 10–15 минут сэлгүүлж агааржуулна.\nХивс, матрас дээр сод цацаж 30 минутын дараа тоос сорогчоор сорно.\nХогийн савны ёроолд сод цацна.'},
+{id:'t12',cat:'Касс',title:'Касс хурдан, зөв хаах',text:'Мөнгийг дэвсгэртийн төрлөөр нь ангилж, 10-аар нь багцлан тоолно.\nТоолсон дүнгээ ПОС-ын хаалтын баримттай тулгана.\nЗөрүү гарвал гүйлгээ бүрийг цаг минутаар нь шалгаж, тайлбарыг дэвтэрт бичнэ.'}];
+let tips=[],tipCat='';
+function renderTips(){const q=$('tp-q').value.trim().toLowerCase();const cats=[...new Set(tips.map(t=>t.cat||'Бусад'))];
+  $('tp-cats').innerHTML=['',...cats].map(c=>`<button type="button" data-cat="${esc(c)}" class="${tipCat===c?'acc':''}" style="flex:none;min-height:38px;padding:4px 12px;font-size:15px">${c?esc(c):'Бүгд'}</button>`).join('');
+  const l=tips.filter(t=>(!tipCat||(t.cat||'Бусад')===tipCat)&&(!q||(t.title+' '+t.text+' '+t.cat).toLowerCase().includes(q)));
+  $('tp-list').innerHTML=l.map(t=>`<details class="box" style="margin-bottom:10px"><summary style="font-weight:700;font-size:18px;cursor:pointer">${esc(t.title)} <span class="note" style="font-weight:400">· ${esc(t.cat||'')}</span></summary><ol class="steps" style="margin-top:8px">${lines(t.text).map(x=>`<li>${esc(x)}</li>`).join('')}</ol></details>`).join('')||'<p class="note">Олдсонгүй.</p>';
+  $('tp-admin').hidden=!isAdmin}
+$('tp-q').oninput=renderTips;$('tp-cats').onclick=e=>{const b=e.target.closest('[data-cat]');if(!b)return;tipCat=b.dataset.cat;renderTips()};
+let tipEd=[];
+function renderTipEd(){tipEd=tips.map(x=>({...x}));drawTipEd()}
+function drawTipEd(){$('tp-ed').innerHTML=tipEd.map((t,i)=>`<div class="box" data-ti="${i}" style="margin:8px 0"><div class="row"><input data-k="title" value="${esc(t.title)}" aria-label="Гарчиг"><input data-k="cat" value="${esc(t.cat||'')}" aria-label="Ангилал" style="flex:0 1 150px"><button type="button" data-tdel="${i}" style="flex:none">Хасах</button></div><textarea data-k="text" rows="5" style="margin-top:6px" aria-label="Алхмууд (мөр бүрт нэг)">${esc(t.text)}</textarea></div>`).join('')}
+function readTipEd(){return [...$('tp-ed').querySelectorAll('[data-ti]')].map(b=>({id:tipEd[+b.dataset.ti].id,title:b.querySelector('[data-k=title]').value.trim(),cat:b.querySelector('[data-k=cat]').value.trim(),text:b.querySelector('[data-k=text]').value}))}
+$('tp-ed').addEventListener('click',e=>{const b=e.target.closest('[data-tdel]');if(!b)return;tipEd=readTipEd();tipEd.splice(+b.dataset.tdel,1);drawTipEd()});
+$('tp-add').onclick=()=>{tipEd=readTipEd();tipEd.unshift({id:'t'+Date.now().toString(36),title:'',cat:'',text:''});drawTipEd()};
+$('tp-save').onclick=async()=>{const l=readTipEd();if(l.some(x=>!x.title)){msg('tp-msg','Гарчгийг бөглөнө үү.','err');return}try{await db.doc('attcfg/tips').set({list:l,at:Date.now()});$('tp-save').blur();msg('tp-msg','Хадгаллаа.','ok')}catch(e){msg('tp-msg','Алдаа ('+(e.code||e)+')','err')}};
 
 /* ----- hotel ----- */
 const GUEST_URL=location.origin+location.pathname.replace(/[^/]*$/,'')+'zochin.html';
