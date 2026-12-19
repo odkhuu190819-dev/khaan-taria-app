@@ -1203,6 +1203,7 @@ function renderAdEmp(){
   if(emps.has(cur))$('ad-emp').value=cur;
 }
 $('ad-emp').onchange=async()=>{const id=$('ad-emp').value;$('ad-pin').value='';if(id){try{const p=await db.doc('pins/'+id).get();$('ad-pin').value=p.exists?p.data().pin:''}catch{}}const e=emps.get($('ad-emp').value)||{};$('ad-name').value=e.name||'';$('ad-role').value=e.role||'';renderSched(e);renderMode(e);$('ad-duties').value=(e.duties||[]).join('\n');$('ad-rev').checked=needRev(e);renderEmpMemos(e);$('ad-am').value=(e.am||[]).join('\n');$('ad-pm').value=(e.pm||[]).join('\n');msg('ad-emsg','')};
+$('ad-role').oninput=()=>{$('ad-rev').checked=/касс/i.test($('ad-role').value)};
 $('ad-pingen').onclick=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);$('ad-pin').value=String(100000+a[0]%900000)};
 $('ad-save').onclick=async()=>{
   const name=$('ad-name').value.trim();if(!name){msg('ad-emsg','Нэрээ бичнэ үү.','err');return}
