@@ -6,15 +6,13 @@
 <meta name="theme-color" content="#f0e3cc">
 <title>ХААН ТАРИА</title>
 <meta name="robots" content="noindex">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Sofia+Sans:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:#fbf8f2;--ink:#3f362c;--mut:#7d7163;--line:#ece4d7;--card:#f6f0e6;--acc:#f0e3cc;--acc2:#b8956a;--hd:#3f362c;--ok:#2f7a55;--bad:#b0503b}
 
 *{box-sizing:border-box;min-width:0}
 input[type=checkbox]{accent-color:var(--acc2)}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Sofia Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2,.big{font-family:"Sofia Sans Condensed","Sofia Sans",sans-serif;font-weight:800;line-height:1.05;margin:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,Helvetica,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:Arial,Helvetica,sans-serif;font-weight:800;line-height:1.05;margin:0}
 header{background:var(--acc);color:var(--hd);padding:14px 16px 0}
 header .top{display:flex;align-items:center;gap:12px;max-width:900px;margin:0 auto}
 header h1{font-size:34px;flex:1}
@@ -23,11 +21,11 @@ header .who{font-size:14px;text-align:right}
 #sessbar{max-width:900px;margin:6px auto 0;font-size:15px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #sessbar select{font:inherit;font-size:16px;padding:6px 8px;border-radius:8px;border:0;background:#fbfbf8;color:#3f362c;max-width:100%}
 nav{display:flex;max-width:900px;margin:10px auto 0;overflow-x:auto;scrollbar-width:none}
-nav button{flex:1 0 auto;font:700 16px "Sofia Sans",sans-serif;background:none;border:0;color:var(--hd);padding:12px 4px;border-bottom:4px solid transparent;min-height:48px;cursor:pointer}
+nav button{flex:1 0 auto;font:700 16px Arial,Helvetica,sans-serif;background:none;border:0;color:var(--hd);padding:12px 4px;border-bottom:4px solid transparent;min-height:48px;cursor:pointer}
 nav button[aria-selected=true]{border-color:var(--hd)}
 main{max-width:900px;margin:0 auto;padding:16px}
 [hidden]{display:none!important}
-button,.btn{font:700 17px "Sofia Sans",sans-serif;min-height:48px;padding:10px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button,.btn{font:700 17px Arial,Helvetica,sans-serif;min-height:48px;padding:10px 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 button.pri{background:var(--acc2);border-color:var(--acc2);color:#fff}
 button.acc{background:var(--acc);border-color:var(--acc);color:var(--hd)}
 button:disabled{opacity:.45;cursor:default}
@@ -37,9 +35,9 @@ textarea{font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--li
 .chk{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);color:var(--ink);font-size:16px;font-weight:400;margin:0}.chk input{width:24px;height:24px;min-height:0;flex:none;margin-top:2px}
 input,select{font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:48px;width:100%}
 label{font-weight:600;font-size:14px;color:var(--mut);display:block;margin:12px 0 4px}
-.cam{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;min-height:150px;border-radius:16px;background:var(--ink);color:var(--bg);font:800 26px "Sofia Sans Condensed",sans-serif;cursor:pointer;border:0;position:relative}
+.cam{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;min-height:150px;border-radius:16px;background:var(--ink);color:var(--bg);font:800 26px Arial,Helvetica,sans-serif;cursor:pointer;border:0;position:relative}
 .cam svg{width:54px;height:54px}
-.cam small{font:600 14px "Sofia Sans",sans-serif;opacity:.75}
+.cam small{font:600 14px Arial,Helvetica,sans-serif;opacity:.75}
 .cam input{position:absolute;inset:0;opacity:0;cursor:pointer}
 .row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1 1 auto}
 .find{display:flex;gap:8px;margin-top:12px}.find input{flex:1}.find button{flex:none}
@@ -50,11 +48,11 @@ label{font-weight:600;font-size:14px;color:var(--mut);display:block;margin:12px 
 .meta{color:var(--mut);font-size:14px;margin:4px 0 12px;overflow-wrap:anywhere}
 .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .nums div{background:var(--card);border-radius:10px;padding:8px 10px}
-.nums b{display:block;font:800 26px "Sofia Sans Condensed",sans-serif}
+.nums b{display:block;font:800 26px Arial,Helvetica,sans-serif}
 .nums span{font-size:13px;color:var(--mut)}
 .qty{display:flex;gap:8px;align-items:stretch}
 .qty button{flex:none;width:56px;padding:0;font-size:26px}
-.qty input{font:800 32px "Sofia Sans Condensed",sans-serif;text-align:center}
+.qty input{font:800 32px Arial,Helvetica,sans-serif;text-align:center}
 .act{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:10px}
 .who-list{font-size:14px;color:var(--mut);margin-top:8px}
 .pick{list-style:none;padding:0;margin:10px 0}
@@ -63,7 +61,7 @@ label{font-weight:600;font-size:14px;color:var(--mut);display:block;margin:12px 
 .pick small{display:block;color:var(--mut)}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:14px}
 .kpis div{border-top:4px solid var(--acc);padding-top:6px}
-.kpis b{font:800 30px "Sofia Sans Condensed",sans-serif;display:block}
+.kpis b{font:800 30px Arial,Helvetica,sans-serif;display:block}
 .kpis span{font-size:13px;color:var(--mut)}
 .bar{height:14px;background:var(--card);border-radius:7px;overflow:hidden;margin:4px 0 14px}
 .bar i{display:block;height:100%;background:var(--acc)}
@@ -81,7 +79,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 ol.steps{padding-left:20px;margin:6px 0}ol.steps li{margin:4px 0}
 .scroll{overflow-x:auto}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}header h1{font-size:28px}}
-button.cam{background:var(--ink);color:var(--bg);border:0;border-radius:16px;font:800 24px "Sofia Sans Condensed",sans-serif;padding:16px}
+button.cam{background:var(--ink);color:var(--bg);border:0;border-radius:16px;font:800 24px Arial,Helvetica,sans-serif;padding:16px}
 @media(prefers-reduced-motion:no-preference){.flash{animation:fl .6s}@keyframes fl{from{background:var(--acc)}}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
