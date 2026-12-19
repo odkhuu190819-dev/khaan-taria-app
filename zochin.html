@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Зочид буудал</title>
+<title>ХААН ТАРИА зочид буудал</title>
 <meta name="theme-color" content="#f0e3cc">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Sofia+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -32,7 +32,7 @@ a.call{display:block;text-align:center;background:var(--acc2);color:#fff;text-de
 </style>
 </head>
 <body>
-<header><div><h1 id="name">Зочид буудал</h1><p id="intro"></p></div></header>
+<header><div><h1 id="name">ХААН ТАРИА зочид буудал</h1><p id="intro"></p></div></header>
 <main id="m"><p class="note">Ачаалж байна…</p></main>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
@@ -46,8 +46,8 @@ const fmt=n=>(+n||0).toLocaleString('mn-MN');
     firebase.initializeApp(window.FB_CONFIG);
     const d=await firebase.firestore().doc('pub/hotel').get();
     if(!d.exists){document.getElementById('m').innerHTML='<p class="note">Мэдээлэл удахгүй нэмэгдэнэ.</p>';return}
-    const h=d.data();document.title=h.name||'Зочид буудал';
-    document.getElementById('name').textContent=h.name||'Зочид буудал';document.getElementById('intro').textContent=h.intro||'';
+    const h=d.data();document.title=h.name||'ХААН ТАРИА зочид буудал';
+    document.getElementById('name').textContent=h.name||'ХААН ТАРИА зочид буудал';document.getElementById('intro').textContent=h.intro||'';
     let o=`<div class="box"><h2>Тавтай морилно уу</h2><div class="times"><div><span>Өрөө хүлээн авах</span><b>${esc(h.checkin||'—')}</b></div><div><span>Өрөө чөлөөлөх</span><b>${esc(h.checkout||'—')}</b></div></div></div>`;
     if(h.wifi)o+=`<div class="box"><h2>Wi-Fi</h2><p style="margin:0">${esc(h.wifi)}</p></div>`;
     if((h.rooms||[]).length)o+=`<div class="box"><h2>Өрөөнүүд</h2><div class="rooms">${h.rooms.map(r=>`<div class="room"><b>№${esc(r.no)}</b><div>${+r.beds||0} ор${r.size?' · '+esc(r.size)+' м²':''}</div>${r.note?`<div class="note">${esc(r.note)}</div>`:''}${+r.price?`<div class="price">${fmt(r.price)}₮ / хоног</div>`:''}</div>`).join('')}</div>${h.discTxt?`<p class="note" style="margin:10px 0 0">${esc(h.discTxt)}</p>`:''}</div>`;
