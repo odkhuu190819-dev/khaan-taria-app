@@ -892,7 +892,7 @@ function subMy(){
   if(unsubMy)unsubMy();
   unsubMy=db.collection('att').where('day','==',dkey()).where('emp','==',myEmp).onSnapshot(s=>{attToday=new Map(s.docs.map(d=>[d.data().type,{id:d.id,...d.data()}]));attLoaded=!s.metadata.fromCache;renderMe()},e=>msg('a-msg','Ирц уншиж чадсангүй ('+e.code+')','err'));
 }
-const ART=location.origin+location.pathname;
+const ART=location.origin+location.pathname.replace(/index\.html$/,'');
 const qrText=p=>ART+'#irts-'+String(p.qr).replace('KT-IRTS-','');
 function normCode(t){const m=String(t).match(/irts-([0-9a-f]{8,})/i);return m?'KT-IRTS-'+m[1].toLowerCase():String(t).trim()}
 let pendingHash='',attLoaded=false;
