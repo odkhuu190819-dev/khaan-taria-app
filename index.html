@@ -947,7 +947,7 @@ function startFlow(type){
 function needRev(e){return e.rev===true||(e.rev!==false&&/касс/i.test(e.role||''))}
 function afterQr(){return flow.type==='out'&&needRev(emps.get(myEmp)||{})?'rev':'self'}
 function setFlowUI(){
-  const f=$('a-file');const du=(emps.get(myEmp)||{}).duties||[];const showD=flow.type==='in'&&du.length>0;$('a-dutybox').hidden=!showD;
+  const f=$('a-file');const du=dutiesOf(emps.get(myEmp));const showD=flow.type==='in'&&du.length>0;$('a-dutybox').hidden=!showD;
   if(showD)$('a-duty').innerHTML=du.map(d=>`<button type="button" data-duty="${esc(d)}" class="${flow.duty===d?'acc':''}" style="flex:1 1 45%">${esc(d)}</button>`).join('');$('a-live').hidden=flow.step!=='qr';
   if(flow.step==='qr'){$('a-step').textContent=(flow.type==='in'?'Ирэх: 1/2':(needRev(emps.get(myEmp)||{})?'Явах: 1/3':'Явах: 1/2'))+' QR код уншуулах';$('a-camtxt').textContent='Камер нээгдэхгүй бол энд дарж QR-ийн зураг авна';$('a-camsub').textContent='';$('a-camlbl').style.cssText='min-height:56px;font-size:16px;background:transparent;color:inherit;border:2px dashed currentColor';f.setAttribute('capture','environment')}
   $('a-revbox').hidden=flow.step!=='rev';
@@ -986,7 +986,7 @@ $('a-file').onchange=async e=>{
     return;
   }
   try{
-    const du=(emps.get(myEmp)||{}).duties||[];if(flow.type==='in'&&du.length&&!flow.duty){msg('a-msg','Эхлээд өнөөдөр хариуцах үүргээ сонгоно уу.','err');return}
+    const du=dutiesOf(emps.get(myEmp));if(flow.type==='in'&&du.length&&!flow.duty){msg('a-msg','Эхлээд өнөөдөр хариуцах үүргээ сонгоно уу.','err');return}
     const photo=await selfieData(f);$('a-prev').src=photo;$('a-prev').hidden=false;
     const e2=emps.get(myEmp)||{};const now=Date.now();const day=dkey();
     const id=`${day}_${segSafe(myEmp)}_${flow.type}`;
@@ -1259,6 +1259,8 @@ function schedFor(e,t){const b=baseSched(e,t);const w=e._id&&swapOk.get(dkey(new
 function planIdx(tp,from,t){const w=Math.max(1,+tp.weeks||1),wd=(new Date(t).getDay()+6)%7;if(w<2||!from)return wd;const[a,b,c]=String(from).split('-').map(Number);const mf=ymdNo(from)-((new Date(a,b-1,c).getDay()+6)%7);const n=7*w;const k=((dayNo(t)-mf)%n+n)%n;return Math.floor(k/7)*7+wd}
 function baseSched(e,t){const o=e._id&&ovr[dkey(new Date(t))+'|'+e._id];if(o)return{s:o.off?'':o.s||'',e:o.off?'':o.e||'',off:!!o.off,sw:o.note||(o.off?'Нэг өдрийн чөлөө':'Нэг өдрийн өөрчлөлт')};const tp=e.shift&&shiftT(e.shift);if(tp){if(tp.type==='plan'){const x=(tp.plan||[])[planIdx(tp,e.rot&&e.rot.from,t)]||{off:true};return{s:x.off?'':x.s||'',e:x.off?'':x.e||'',off:!!x.off}}if(tp.type==='rot'){if(!(e.rot&&e.rot.from))return{s:tp.s,e:tp.e,off:false};const w=rotWork({from:e.rot.from,on:tp.on,off:tp.off},t);return{s:w?tp.s:'',e:w?tp.e:'',off:!w}}const w=(tp.days||[]).includes(new Date(t).getDay());return{s:w?tp.s:'',e:w?tp.e:'',off:!w}}if(e.mode==='rot'&&e.rot&&e.rot.from){const w=rotWork(e.rot,t);return{s:w?e.rot.s||'':'',e:w?e.rot.e||'':'',off:!w}}const d=new Date(t).getDay();const x=(e.sched||{})[d];if(x)return{s:x.off?'':x.s||'',e:x.off?'':x.e||'',off:!!x.off};return{s:e.start||'',e:e.end||'',off:false}}
 function renderSched(e){$('ad-sched').innerHTML=ORDER.map(d=>{const x=schedFor(e,new Date(2024,0,7+d));return `<tr><td>${DAYS[d]}</td><td><input type="time" id="sd-s${d}" value="${esc(x.s)}" aria-label="${DAYS[d]} ирэх"></td><td><input type="time" id="sd-e${d}" value="${esc(x.e)}" aria-label="${DAYS[d]} тарах"></td><td><input type="checkbox" id="sd-o${d}" ${x.off?'checked':''} aria-label="${DAYS[d]} амралт"></td></tr>`}).join('')}
+// Ирэхдээ үүрэг сонгох нь зөвхөн супермаркетын ажилтанд
+const dutiesOf=e=>e&&/супермаркет/i.test(e.role||'')?(e.duties||[]):[];
 let shifts=[],ovr={};const DEF_SHIFTS=[{id:'k11',name:'Кассчин 1/1',type:'rot',on:1,off:1,s:'09:00',e:'22:00',days:[]},{id:'d5',name:'Өдрийн 5 хоног',type:'week',on:1,off:1,s:'09:00',e:'18:00',days:[1,2,3,4,5]},{id:'u11',name:'Урт ээлж 1/1',type:'rot',on:1,off:1,s:'09:00',e:'22:00',days:[]}];
 const L_={s:'08:30',e:'22:30',off:false},S_={s:'08:30',e:'18:00',off:false},O_={s:'',e:'',off:true};
 const V3_SHIFTS=[
