@@ -565,7 +565,7 @@ async function pickSess(id){
   try{
     const s=await db.collection('items').where('sid','==',sid).get();
     if(sid!==id)return;
-    const rows=s.docs.map(d=>d.data()).sort((a,b)=>a.k-b.k).flatMap(d=>d.rows||[]);
+    const rows=s.docs.map(d=>d.data()).sort((a,b)=>a.k-b.k).flatMap(d=>d.rj?JSON.parse(d.rj):d.rows||[]);
     for(const r of rows){
       const it={id:r[0],code:r[1],bar:r[2],name:r[3],unit:r[4],price:+r[5]||0,sys:+r[6]||0,cat:r[7]};
       items.set(it.id,it);
@@ -790,7 +790,7 @@ $('ncreate').onclick=async()=>{
   if(!parsed)return;$('ncreate').disabled=true;
   const id='s'+Date.now().toString(36);const CH=700;const n=Math.ceil(parsed.rows.length/CH);
   try{
-    for(let k=0;k<n;k++){$('nprev').textContent=`Хадгалж байна… ${k+1}/${n}`;await db.doc(`items/${id}_${k}`).set({sid:id,k,rows:parsed.rows.slice(k*CH,(k+1)*CH)});await new Promise(r=>setTimeout(r,400))}
+    for(let k=0;k<n;k++){$('nprev').textContent=`Хадгалж байна… ${k+1}/${n}`;await db.doc(`items/${id}_${k}`).set({sid:id,k,rj:JSON.stringify(parsed.rows.slice(k*CH,(k+1)*CH))});await new Promise(r=>setTimeout(r,400))}
     await db.doc('sessions/'+id).set({name:$('nname').value.trim()||'Тооллого',loc:parsed.loc,locId:parsed.locId,title:parsed.title,total:parsed.rows.length,chunks:n,status:'open',created:Date.now(),by:me});
     $('nprev').textContent='Тооллого үүслээ. Тоологчид одоо уншуулж эхэлж болно.';
     sid='';try{localStorage.setItem('tl-sid',id)}catch{}
