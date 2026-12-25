@@ -95,6 +95,7 @@ button.cam{background:var(--ink);color:var(--bg);border:0;border-radius:16px;fon
     <button role="tab" id="t-res" aria-selected="false">Үр дүн</button>
     <button role="tab" id="t-att" aria-selected="false">Ирц</button>
     <button role="tab" id="t-hot" aria-selected="false" hidden>Буудал</button>
+    <button role="tab" id="t-inv" aria-selected="false" hidden>Падаан</button>
     <button role="tab" id="t-tip" aria-selected="false">Зөвлөмж</button>
     <button role="tab" id="t-adm" aria-selected="false">Удирдлага</button>
   </nav>
@@ -290,6 +291,7 @@ button.cam{background:var(--ink);color:var(--bg);border:0;border-radius:16px;fon
         <p class="note" id="ad-rprev"></p>
       </div>
       <label class="chk" style="margin-top:12px"><input type="checkbox" id="ad-rev"> <span>Ээлж хаахдаа (Явлаа) өдрийн орлогын хуудасны зураг оруулна. Кассчинд автоматаар асаалттай.</span></label>
+      <label class="chk" style="margin-top:8px"><input type="checkbox" id="ad-inv"> <span>Худалдан авалтын падааны зураг оруулна («Падаан» цэс). Касс, худалдагч, няравт автоматаар асаалттай.</span></label>
       <label for="ad-duties">Ирэхдээ сонгох үүрэг (мөр бүрт нэг, хэрэггүй бол хоосон)</label><textarea id="ad-duties" rows="3" placeholder="Цэвэрлэгээ хариуцах&#10;Заалны дотор тал хариуцах"></textarea>
       <label>Харагдах санамж</label><div id="ad-memos" class="row" style="flex-wrap:wrap"></div>
       <label for="ad-am">Өглөө хийх ажил, чеклист (мөр бүрт нэг)</label><textarea id="ad-am" rows="6"></textarea>
@@ -386,6 +388,25 @@ button.cam{background:var(--ink);color:var(--bg);border:0;border-radius:16px;fon
   </div>
 </section>
 
+<section id="p-inv" hidden>
+  <h2 class="big" style="font-size:28px;margin:6px 0 4px">Худалдан авалтын падаан</h2>
+  <div class="box">
+    <p class="note" style="margin-top:0">Бараа хүлээн авахдаа нийлүүлэгчийн падааныг зураг авч илгээнэ. Олон хуудастай бол хуудас бүрийг нэмнэ.</p>
+    <label for="iv-sup">Нийлүүлэгч</label><input id="iv-sup" list="iv-sups" autocomplete="off" placeholder="Жишээ: Номин Трейд"><datalist id="iv-sups"></datalist>
+    <div class="row"><div><label for="iv-day">Падааны огноо</label><input type="date" id="iv-day"></div><div><label for="iv-amt">Нийт дүн, ₮ (заавал биш)</label><input id="iv-amt" inputmode="numeric" placeholder="0"></div></div>
+    <label for="iv-note">Тэмдэглэл (заавал биш)</label><input id="iv-note" placeholder="Жишээ: 2 хайрцаг дутуу ирсэн">
+    <label class="cam" style="min-height:90px;font-size:20px;margin-top:12px">📷 Падааны зураг авах<small>Хуудас бүрийг тус тусад нь, бүтнээр нь авна</small><input type="file" id="iv-file" accept="image/*" capture="environment" aria-label="Падааны зураг"></label>
+    <div id="iv-prev" class="row" style="flex-wrap:wrap;margin-top:8px"></div>
+    <button type="button" class="pri" id="iv-send" style="width:100%;margin-top:10px">Илгээх</button>
+    <div id="iv-msg"></div>
+  </div>
+  <div class="box" style="margin-top:12px">
+    <h3 id="iv-lh" style="margin-top:0">Миний илгээсэн падаан</h3>
+    <div class="row" style="align-items:center"><input type="month" id="iv-mon" aria-label="Сар"><button type="button" id="iv-dlall" hidden style="flex:none">Сарын бүгдийг татах</button></div>
+    <div id="iv-sum" class="note" style="margin:8px 0"></div>
+    <div id="iv-list"></div>
+  </div>
+</section>
 <section id="p-tip" hidden>
   <h2 class="big" style="font-size:28px;margin:6px 0 4px">Бяцхан зөвлөмж</h2>
   <p class="note" style="margin:0 0 10px">Ажилд хэрэгтэй арга ухаан. Гарчиг дээр дарж уншина.</p>
@@ -467,7 +488,7 @@ let unsubC=null,cur=null,itemsSid='';
 function msg(el,text,kind){const e=$(el);e.innerHTML=text?`<div class="msg ${kind||''}">${esc(text)}</div>`:''}
 
 /* ---------- tabs ---------- */
-const tabs=['scan','res','att','hot','tip','adm'];
+const tabs=['scan','res','att','hot','inv','tip','adm'];
 function show(t){tabs.forEach(x=>{$('t-'+x).setAttribute('aria-selected',x===t);$('p-'+x).hidden=x!==t});if(t==='res')renderRes();try{localStorage.setItem('tl-tab',t)}catch{}}
 tabs.forEach(x=>$('t-'+x).onclick=()=>show(x));
 
@@ -535,8 +556,8 @@ function startApp(){
 function setWho(){$('who').textContent=isAdmin?'Удирдагч':(emps.get(devEmp)?.name||'Ажилтан');myName=isAdmin?'Удирдагч':(emps.get(devEmp)?.name||'')}
 
 function staffTabs(){
-  if(isAdmin){for(const x of ['scan','res','adm','hot'])$('t-'+x).hidden=false;$('sessbar').hidden=![...sessions.values()].some(v=>v.status!=='closed');return}
-  $('t-hot').hidden=!/буудал|зочид/i.test((emps.get(devEmp)||{}).role||'');
+  if(isAdmin){for(const x of ['scan','res','adm','hot','inv'])$('t-'+x).hidden=false;$('sessbar').hidden=![...sessions.values()].some(v=>v.status!=='closed');return}
+  $('t-hot').hidden=!/буудал|зочид/i.test((emps.get(devEmp)||{}).role||'');$('t-inv').hidden=!canInv(emps.get(devEmp));
   const open=[...sessions.values()].some(v=>v.status!=='closed');
   $('t-scan').hidden=!open;$('t-res').hidden=!open;$('t-adm').hidden=true;$('sessbar').hidden=!open;
   const cur=tabs.find(x=>$('t-'+x).getAttribute('aria-selected')==='true');
@@ -1319,8 +1340,8 @@ function renderAdEmp(){
   $('ad-emp').innerHTML='<option value="">+ Шинэ ажилтан нэмэх</option>'+[...emps.entries()].map(([k,v])=>`<option value="${esc(k)}">${esc(v.name)}</option>`).join('');
   if(emps.has(cur))$('ad-emp').value=cur;
 }
-$('ad-emp').onchange=async()=>{const id=$('ad-emp').value;$('ad-pin').value='';if(id){try{const p=await db.doc('pins/'+id).get();$('ad-pin').value=p.exists?p.data().pin:''}catch{}}const e=emps.get($('ad-emp').value)||{};$('ad-name').value=e.name||'';$('ad-role').value=e.role||'';renderSched(e);renderMode(e);$('ad-duties').value=(e.duties||[]).join('\n');$('ad-rev').checked=needRev(e);renderEmpMemos(e);$('ad-am').value=(e.am||[]).join('\n');$('ad-pm').value=(e.pm||[]).join('\n');msg('ad-emsg','')};
-$('ad-role').oninput=()=>{$('ad-rev').checked=/касс/i.test($('ad-role').value)};
+$('ad-emp').onchange=async()=>{const id=$('ad-emp').value;$('ad-pin').value='';if(id){try{const p=await db.doc('pins/'+id).get();$('ad-pin').value=p.exists?p.data().pin:''}catch{}}const e=emps.get($('ad-emp').value)||{};$('ad-name').value=e.name||'';$('ad-role').value=e.role||'';renderSched(e);renderMode(e);$('ad-duties').value=(e.duties||[]).join('\n');$('ad-rev').checked=needRev(e);$('ad-inv').checked=canInv(e);renderEmpMemos(e);$('ad-am').value=(e.am||[]).join('\n');$('ad-pm').value=(e.pm||[]).join('\n');msg('ad-emsg','')};
+$('ad-role').oninput=()=>{$('ad-rev').checked=/касс/i.test($('ad-role').value);$('ad-inv').checked=/касс|худалдагч|нярав|агуулах/i.test($('ad-role').value)};
 $('ad-pingen').onclick=()=>{const a=new Uint32Array(1);crypto.getRandomValues(a);$('ad-pin').value=String(100000+a[0]%900000)};
 $('ad-save').onclick=async()=>{
   const name=$('ad-name').value.trim();if(!name){msg('ad-emsg','Нэрээ бичнэ үү.','err');return}
@@ -1328,7 +1349,7 @@ $('ad-save').onclick=async()=>{
   const pin=$('ad-pin').value.trim();if(pin&&!/^\d{4,12}$/.test(pin)){msg('ad-emsg','PIN код 4–12 оронтой тоо байна.','err');return}
   if(!$('ad-emp').value&&!pin){msg('ad-emsg','Шинэ ажилтанд PIN код өгнө үү.','err');return}
   const shift=$('ad-shift').value;const tp=shiftT(shift);const mode=tp?tp.type:($('ad-mode').value==='rot'?'rot':'week');if((mode==='rot'||(mode==='plan'&&+tp.weeks>1))&&!$('ad-rfrom').value){msg('ad-emsg',mode==='plan'?'1-р долоо хоног эхлэх өдрийг сонгоно уу.':'Ээлжийн эхний ажлын өдрийг сонгоно уу.','err');return}
-  try{if(pin)await db.doc('pins/'+id).set({pin});await db.doc('emps/'+id).set({name,role:$('ad-role').value.trim(),shift:tp?shift:'',mode,rot:mode==='rot'||mode==='plan'?readRot():null,sched:readSched(),duties:lines($('ad-duties').value),rev:$('ad-rev').checked,memos:[...$('ad-memos').querySelectorAll('input:checked')].map(c=>c.value),am:CL(lines($('ad-am').value)),pm:CL(lines($('ad-pm').value))});$('ad-emp').value=id;renderAdEmp();$('ad-emp').value=id;msg('ad-emsg','Хадгаллаа.','ok')}
+  try{if(pin)await db.doc('pins/'+id).set({pin});await db.doc('emps/'+id).set({name,role:$('ad-role').value.trim(),shift:tp?shift:'',mode,rot:mode==='rot'||mode==='plan'?readRot():null,sched:readSched(),duties:lines($('ad-duties').value),rev:$('ad-rev').checked,inv:$('ad-inv').checked,memos:[...$('ad-memos').querySelectorAll('input:checked')].map(c=>c.value),am:CL(lines($('ad-am').value)),pm:CL(lines($('ad-pm').value))});$('ad-emp').value=id;renderAdEmp();$('ad-emp').value=id;msg('ad-emsg','Хадгаллаа.','ok')}
   catch(e){msg('ad-emsg','Хадгалж чадсангүй ('+e.code+')','err')}
 };
 let empDelArm=0;
@@ -1430,6 +1451,34 @@ $('pc-ok').onclick=()=>{const n=PC.mk.reduce((a,m)=>a+m.w,0);$('pc').hidden=true
 $('pc-top').onclick=()=>$('i-photo').onclick();
 $('i-photo').onclick=()=>{$('pc').hidden=false;PC.img=null;PC.mk=[];$('pc-wrap').hidden=true;$('pc-take').hidden=false;pcMode('l',true);window.scrollTo(0,0);$('pc-file').click()};
 $('pc-re').onclick=()=>$('pc-file').click();
+// ===== Худалдан авалтын падаан =====
+const canInv=e=>!!e&&(e.inv===true||(e.inv!==false&&/касс|худалдагч|нярав|агуулах/i.test(e.role||'')));
+let ivPics=[],ivRows=[],ivUnsub=null,ivBusy=false;
+const ivMon=()=>($('iv-mon').value||new Date().toISOString().slice(0,7)).replace('-','');
+function ivPrev(){$('iv-prev').innerHTML=ivPics.map((p,i)=>`<div style="position:relative;flex:none"><img src="${p}" alt="Хуудас ${i+1}" style="width:84px;height:110px;object-fit:cover;border-radius:8px;border:1px solid var(--line)"><button type="button" data-ivx="${i}" aria-label="Хасах" style="position:absolute;top:2px;right:2px;min-height:28px;padding:0 8px;font-size:14px">✕</button></div>`).join('');$('iv-send').textContent=ivPics.length?`Илгээх (${ivPics.length} хуудас)`:'Илгээх'}
+$('iv-prev').addEventListener('click',e=>{const b=e.target.closest('[data-ivx]');if(!b)return;ivPics.splice(+b.dataset.ivx,1);ivPrev()});
+$('iv-file').addEventListener('change',async()=>{const f=$('iv-file').files[0];$('iv-file').value='';if(!f)return;try{ivPics.push(await imgData(f,1600,0.75));ivPrev();msg('iv-msg',`${ivPics.length} хуудас бэлэн. Дараагийн хуудас байвал дахин зураг авна, эсвэл «Илгээх» дарна.`,'ok')}catch(e){msg('iv-msg','Зураг уншиж чадсангүй.','err')}});
+$('iv-send').onclick=async()=>{if(ivBusy)return;const sup=$('iv-sup').value.trim(),dv=$('iv-day').value;if(!sup){msg('iv-msg','Нийлүүлэгчийн нэрийг бичнэ үү.','err');return}if(!dv){msg('iv-msg','Огноог сонгоно уу.','err');return}if(!ivPics.length){msg('iv-msg','Падааны зураг авна уу.','err');return}
+  ivBusy=true;$('iv-send').disabled=true;const t=Date.now(),day=dv.replace(/-/g,''),e=emps.get(myEmp)||{},gid=t+'_'+segSafe(myEmp||'admin'),N=ivPics.length;
+  try{for(let k=0;k<N;k++){msg('iv-msg',`Илгээж байна… ${k+1}/${N}`,'ok');await db.doc(`rev/${dkey()}_inv_${gid}_${k}`).set({kind:'inv',gid,day,mon:day.slice(0,6),emp:myEmp||'admin',name:e.name||(isAdmin?'Удирдагч':''),uid:me,sup,amt:+String($('iv-amt').value).replace(/[^\d.]/g,'')||0,note:$('iv-note').value.trim(),n:k,N,t,photo:ivPics[k],done:false})}
+    ivPics=[];ivPrev();$('iv-amt').value='';$('iv-note').value='';msg('iv-msg',`Илгээлээ: ${sup}, ${N} хуудас. Баярлалаа!`,'ok');$('iv-mon').value=dv.slice(0,7);ivLoad()}
+  catch(err){msg('iv-msg','Илгээж чадсангүй ('+(err.code||err)+'). Интернэтээ шалгаад дахин дарна уу.','err')}finally{ivBusy=false;$('iv-send').disabled=false}};
+function ivLoad(){if(ivUnsub){ivUnsub();ivUnsub=null}let q=db.collection('rev').where('kind','==','inv').where('mon','==',ivMon());if(!isAdmin)q=q.where('emp','==',myEmp);
+  ivUnsub=q.onSnapshot(s=>{ivRows=s.docs.map(d=>({id:d.id,...d.data()}));ivRender()},err=>{$('iv-list').innerHTML=`<p class="note">Ачаалж чадсангүй (${esc(err.code||'')})</p>`})}
+function ivGroups(){const g=new Map();for(const r of ivRows){if(!g.has(r.gid))g.set(r.gid,[]);g.get(r.gid).push(r)}return [...g.values()].map(a=>a.sort((x,y)=>x.n-y.n)).sort((a,b)=>b[0].day.localeCompare(a[0].day)||b[0].t-a[0].t)}
+const ivName=(r,k)=>`${r.day.slice(0,4)}-${r.day.slice(4,6)}-${r.day.slice(6)}_${String(r.sup).replace(/[\\/:*?"<>|]/g,'').trim()||'Нийлүүлэгч'}_${String(k+1).padStart(2,'0')}.jpg`;
+async function ivDl(rows){for(let k=0;k<rows.length;k++){const b=await (await fetch(rows[k].photo)).blob();dlBlob(ivName(rows[k],k),b);await new Promise(r=>setTimeout(r,350))}}
+function ivRender(){const G=ivGroups();$('iv-lh').textContent=isAdmin?'Ирсэн падаанууд':'Миний илгээсэн падаан';$('iv-dlall').hidden=!isAdmin||!G.length;
+  const sups=[...new Set(ivRows.map(r=>r.sup))].sort();$('iv-sups').innerHTML=sups.map(x=>`<option value="${esc(x)}">`).join('');
+  const tot=G.reduce((a,g)=>a+(+g[0].amt||0),0),nd=G.filter(g=>g[0].done).length;
+  $('iv-sum').textContent=G.length?`${G.length} падаан${tot?' · нийт '+fmt(tot)+'₮':''}${isAdmin?` · бүртгэсэн ${nd}, хүлээгдэж буй ${G.length-nd}`:''}`:'';
+  $('iv-list').innerHTML=G.map(g=>{const r=g[0];return `<div class="box" style="margin:8px 0;${r.done?'opacity:.7':''}"><div class="row" style="align-items:center"><div style="flex:1"><b>${esc(r.sup)}</b>${r.amt?' · '+fmt(r.amt)+'₮':''}<br><span class="note">${r.day.slice(4,6)}/${r.day.slice(6)} · ${g.length} хуудас · ${esc(r.name||'')}${r.done?' · ✓ бүртгэсэн':''}</span>${r.note?`<br><span class="note">${esc(r.note)}</span>`:''}</div></div><div class="row" style="flex-wrap:wrap;margin-top:6px">${g.map((x,k)=>`<a href="#" data-ivview="${esc(x.id)}" style="flex:none"><img src="${x.photo}" alt="Хуудас ${k+1}" style="width:72px;height:96px;object-fit:cover;border-radius:6px;border:1px solid var(--line)"></a>`).join('')}</div>${isAdmin?`<div class="row" style="margin-top:6px"><button type="button" data-ivdl="${esc(r.gid)}">Татах</button><button type="button" data-ivdone="${esc(r.gid)}">${r.done?'Бүртгээгүй болгох':'✓ Бүртгэсэн'}</button></div>`:''}</div>`}).join('')||'<p class="note">Энэ сард падаан алга.</p>'}
+$('iv-list').addEventListener('click',async e=>{const v=e.target.closest('[data-ivview]');if(v){e.preventDefault();const r=ivRows.find(x=>x.id===v.dataset.ivview);if(r){const w=window.open();if(w){w.document.title=ivName(r,r.n);const im=w.document.createElement('img');im.src=r.photo;im.style.maxWidth='100%';w.document.body.appendChild(im)}}return}
+  const d=e.target.closest('[data-ivdl]');if(d){await ivDl(ivRows.filter(x=>x.gid===d.dataset.ivdl).sort((a,b)=>a.n-b.n));return}
+  const o=e.target.closest('[data-ivdone]');if(o){const rows=ivRows.filter(x=>x.gid===o.dataset.ivdone);const v2=!rows[0].done;try{await Promise.all(rows.map(x=>db.doc('rev/'+x.id).update({done:v2})))}catch(err){msg('iv-msg','Алдаа ('+(err.code||err)+')','err')}}});
+$('iv-dlall').onclick=async()=>{for(const g of ivGroups())await ivDl(g)};
+$('iv-mon').addEventListener('change',ivLoad);
+$('t-inv').addEventListener('click',()=>{if(!$('iv-day').value)$('iv-day').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);if(!$('iv-mon').value)$('iv-mon').value=$('iv-day').value.slice(0,7);ivLoad()});
 }
 </script>
 </body>
