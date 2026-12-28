@@ -899,7 +899,21 @@ function attInit(){
   db.doc('attcfg/memos').onSnapshot(s=>{if(!s.exists&&isAdmin){db.doc('attcfg/memos').set({list:DEF_MEMOS,at:Date.now()}).catch(()=>{})}memos=s.exists&&Array.isArray(s.data().list)?s.data().list:DEF_MEMOS.map(x=>({...x}));renderMemos();renderEmpMemos(emps.get($('ad-emp').value)||{});if(myEmp&&emps.size)renderMe()},()=>{});
   db.doc('attcfg/shifts').onSnapshot(s=>{if(!s.exists&&isAdmin){db.doc('attcfg/shifts').set({list:v3Shifts(DEF_SHIFTS),v3:true,at:Date.now()}).catch(()=>{});}else if(isAdmin&&!s.data().v3&&Array.isArray(s.data().list)){db.doc('attcfg/shifts').set({list:v3Shifts(s.data().list),v3:true,at:Date.now()}).catch(()=>{})}shifts=s.exists&&Array.isArray(s.data().list)?s.data().list:DEF_SHIFTS.map(x=>({...x}));renderShifts();renderShiftSel();if(myEmp&&emps.size)renderMe();renderSwap();renderAdDay()},()=>{shifts=DEF_SHIFTS.map(x=>({...x}));renderShifts();renderShiftSel()});
   db.doc('attcfg/ovr').onSnapshot(s=>{ovr=(s.exists&&s.data().m)||{};renderOvr();if(myEmp&&emps.size)renderMe();renderAdDay()},()=>{});
-  if(isAdmin){$('ad-date').value=dlabel(dkey());subAd()}
+  if(isAdmin){$('ad-date').value=dlabel(dkey());subAd();moveMisheel().catch(err=>console.warn('moveMisheel',err))}
+}
+// Нэг удаагийн: Б.Мишээлийн 2026-12-28 01:33-т оруулсан орлогын хуудсыг 12-27-нд ХУУЛНА (эх бичлэгийг устгахгүй).
+async function moveMisheel(){
+  if(!isAdmin)return;const from='20261228',to='20261227';
+  const rs=(await db.collection('rev').where('day','==',from).get()).docs.filter(d=>{const v=d.data();return v.kind!=='inv'&&/Мишээл/.test(v.name||'')&&new Date(v.t).getHours()<5});
+  if(!rs.length)return;const emp=rs[0].data().emp;
+  const ex=(await db.collection('rev').where('day','==',to).get()).docs.filter(d=>d.data().emp===emp);
+  const done=new Set(ex.map(d=>d.data().copyOf).filter(Boolean));
+  const todo=rs.filter(d=>!done.has(d.ref.id)).sort((a,b)=>(a.data().n||0)-(b.data().n||0));if(!todo.length)return;
+  let off=0;while(off<30&&(await db.doc(`rev/${to}_${segSafe(emp)}_${off}`).get()).exists)off++;
+  for(let k=0;k<todo.length;k++){const v=todo[k].data();await db.doc(`rev/${to}_${segSafe(emp)}_${off+k}`).set({...v,day:to,n:off+k,copyOf:todo[k].ref.id})}
+  const po=db.doc(`att/${to}_${segSafe(emp)}_out`);const pg=await po.get();const n=off+todo.length;
+  if(pg.exists){if((+pg.data().revN||0)<n)await po.update({revN:n})}
+  else{const v=todo[0].data();await po.set({day:to,emp,name:v.name||'',uid:v.uid||'',type:'out',t:v.t,loc:v.loc||'',duty:'',revN:n,photo:'',done:{},note:'Орлогын хуудас 12-28 01:33-аас хуулсан'})}
 }
 function renderAttPick(){
   $('a-staff').hidden=isAdmin&&!devEmp;if(isAdmin&&!devEmp)return;
