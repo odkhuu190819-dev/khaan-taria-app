@@ -141,6 +141,12 @@ button.cam{background:var(--ink);color:var(--bg);border:0;border-radius:16px;fon
     <button type="button" id="i-photo" style="width:100%;margin-top:8px">📷 Зургаар тоолох (тарсан, давхарласан бараа)</button>
     <div class="act"><button class="acc" id="i-save">Хадгалах</button><button id="i-add">Дээр нь нэмэх</button></div>
     <div class="who-list" id="i-who"></div>
+    <div id="i-link" hidden style="margin-top:12px;border-top:1px solid var(--line,#ddd);padding-top:10px">
+      <b>🔗 Энэ баркод аль бараа вэ?</b>
+      <p class="note" style="margin:4px 0">Бараа нь BAAZ-д өөр баркодоор бүртгэлтэй бол нэрээр нь хайж сонгоно. Дараагийн удаа энэ баркод шууд уншигдана.</p>
+      <input id="lk-q" inputmode="search" autocomplete="off" placeholder="Барааны нэр эсвэл код">
+      <ul class="picks" id="lk-picks"></ul>
+    </div>
   </div>
   <div class="recent"><h3>Миний сүүлд тоолсон</h3><table class="stack"><thead><tr><th>Бараа</th><th>Тоо</th><th>Цаг</th></tr></thead><tbody id="recent"></tbody></table></div>
 </section>
@@ -435,6 +441,18 @@ button.cam{background:var(--ink);color:var(--bg);border:0;border-radius:16px;fon
     <button class="acc" id="ncreate" disabled style="margin-top:10px">Тооллого эхлүүлэх</button>
   </div>
   <div class="box">
+    <h3>Нэмэлт баркод (нэг бараанд олон баркод)</h3>
+    <p class="note">BAAZ-ийн тооллогын загварт бараа бүрийн зөвхөн эхний баркод гардаг. Бусад баркодыг нь энд нэг удаа оруулахад бүх тооллогод уншигдана.</p>
+    <ol class="steps note">
+      <li>BAAZ → Бараа материал → <b>Барааны жагсаалт</b> (бүх баркод харагддаг жагсаалт) → Excel татах</li>
+      <li>Тэр файлаа энд оруулна. Апп «Код» болон «Баркод» баганаар нь бараа бүрийн бүх баркодыг цуглуулна (нэг нүдэнд таслалаар, эсвэл нэг бараа олон мөрөөр байсан ч болно).</li>
+    </ol>
+    <label for="bm-file">BAAZ-ийн барааны жагсаалт (.xlsx)</label>
+    <input type="file" id="bm-file" accept=".xlsx,.xls,.csv">
+    <div id="bm-msg" class="note"></div>
+    <p class="note" id="bm-stat"></p>
+  </div>
+  <div class="box">
     <h3>Сонгосон тооллогын файл гаргах</h3>
     <label for="xmode">Тоологдоогүй бараа</label>
     <select id="xmode">
@@ -480,6 +498,11 @@ const hm=t=>{const d=new Date(t);return d.getHours().toString().padStart(2,'0')+
 
 let db=null,auth=null,me=null,isAdmin=false,canWrite=null,myName='',devEmp='';const FP=(...a)=>new firebase.firestore.FieldPath(...a);
 let sessions=new Map(),sid='',items=new Map(),byBar=new Map(),byCode=new Map();
+let barMap={};   // attcfg/barmap.m : {ITEMCODE:'bar1,bar2'}  — бүх тооллогод хамаарах нэмэлт баркод
+const splitBars=v=>String(v||'').split(/[,;\s]+/).map(b=>b.replace(/^\+/,'').trim()).filter(b=>/^[0-9A-Za-z-]{4,}$/.test(b));
+function addBar(b,id){if(b&&!byBar.has(b))byBar.set(b,id)}
+function applyBarMap(){for(const[code,v]of Object.entries(barMap)){const id=byCode.get(String(code).toLowerCase());if(id)splitBars(v).forEach(b=>addBar(b,id))}}
+function applyLinks(){for(const d of counts.values())for(const[b,id]of Object.entries(d.al||{}))if(items.has(id))addBar(b,id)}
 let counts=new Map();          // uid -> {c:{key:{q,t}}}
 let mine={};                   // my local entries key -> {q,t}
 let names={};
@@ -598,17 +621,32 @@ async function pickSess(id){
       String(it.bar||'').split(/[,;\s]+/).map(b=>b.replace(/^\+/,'').trim()).filter(Boolean).forEach(b=>{if(!byBar.has(b))byBar.set(b,it.id)});
       if(it.code)byCode.set(String(it.code).toLowerCase(),it.id);
     }
-    itemsSid=sid;
+    itemsSid=sid;applyBarMap();applyLinks();
     msg('smsg',items.size?'':'Энэ тооллогод бараа алга.');
   }catch(e){msg('smsg','Барааны жагсаалт ачаалж чадсангүй ('+(e.code||e)+')','err')}
   unsubC=db.collection('counts').where('sid','==',sid).onSnapshot(s=>{
     counts=new Map(s.docs.map(d=>[d.data().uid,d.data()]));
     const m=counts.get(me);
     if(m&&!s.metadata.hasPendingWrites){for(const[k,v]of Object.entries(m.c||{})){if(!mine[k]||(v.t||0)>=(mine[k].t||0))mine[k]=v}}
-    loadNames();renderRecent();if(cur)renderItem();if(!$('p-res').hidden)renderRes();
+    loadNames();applyLinks();promoteLinks();renderRecent();if(cur)renderItem();if(!$('p-res').hidden)renderRes();
   },e=>msg('smsg','Тоолсон мэдээлэл шинэчлэгдэхгүй байна ('+e.code+')','err'));
 }
 
+$('lk-q').oninput=()=>{const q=$('lk-q').value.trim().toLowerCase();if(q.length<2){$('lk-picks').innerHTML='';return}
+  const hits=[...items.values()].filter(i=>String(i.name).toLowerCase().includes(q)||String(i.code).toLowerCase()===q).slice(0,25);
+  $('lk-picks').innerHTML=hits.map(i=>`<li data-id="${esc(i.id)}">${esc(i.name)}<small>${esc(i.code)} · ${esc(i.bar)} · ${fmt(i.sys)} ${esc(i.unit)}</small></li>`).join('')||'<li class="note">Олдсонгүй</li>'};
+$('lk-picks').onclick=async e=>{const li=e.target.closest('li[data-id]');if(!li||!cur||!cur.unk)return;const id=li.dataset.id,bar=cur.it.bar,it=items.get(id);
+  addBar(bar,id);
+  try{await db.doc(myPath()).set({sid,uid:me,name:myName,al:{[bar]:id},at:Date.now()},{merge:true});myExists=true}catch(err){msg('smsg','Холбоосыг хадгалж чадсангүй ('+(err.code||err)+')','err')}
+  if(isAdmin&&it&&it.code)saveBarMap({[it.code]:bar}).catch(()=>{});
+  openItem(id);msg('smsg','Баркод '+bar+' → «'+it.name+'» холбогдлоо. Одоо тоогоо оруулна уу.','ok')};
+async function saveBarMap(add){ // add: {code:'bars'}; хуучныг хадгалж нэмнэ
+  const ref=db.doc('attcfg/barmap');const g=await ref.get();const m=(g.exists&&g.data().m)||{};let n=0;
+  for(const[code,v]of Object.entries(add)){const cur0=new Set(splitBars(m[code]));for(const b of splitBars(v))if(!cur0.has(b)){cur0.add(b);n++}if(cur0.size)m[code]=[...cur0].join(',')}
+  if(n)await ref.set({m,at:Date.now()});return n}
+let promoteT=0;function promoteLinks(){if(!isAdmin)return;clearTimeout(promoteT);promoteT=setTimeout(()=>{const add={};
+  for(const d of counts.values())for(const[b,id]of Object.entries(d.al||{})){const it=items.get(id);if(it&&it.code&&!splitBars(barMap[it.code]).includes(b))add[it.code]=(add[it.code]?add[it.code]+',':'')+b}
+  if(Object.keys(add).length)saveBarMap(add).catch(()=>{})},3000)}
 function loadNames(){for(const[u,d]of counts)if(d.name)names[u]=d.name}
 const nm=u=>names[u]||(u===me?'Би':'Тоологч '+String(u).slice(-4));
 
@@ -638,8 +676,8 @@ function lookup(text){
 $('picks').onclick=e=>{const li=e.target.closest('li');if(li)openItem(li.dataset.id)};
 $('findf').onsubmit=e=>{e.preventDefault();lookup($('q').value);$('q').select()};
 
-function openItem(id){cur={key:id,it:items.get(id)};$('picks').innerHTML='';msg('smsg','');renderItem(true)}
-function openUnknown(code){cur={key:'x:'+code,it:{id:'x:'+code,name:'Бүртгэлгүй баркод',bar:code,code:'',unit:'',price:0,sys:0,cat:''},unk:true};msg('smsg','Энэ баркод BAAZ-ийн жагсаалтад алга. Тоог нь тэмдэглэж болно, тайланд тусад нь гарна.','err');renderItem(true)}
+function openItem(id){cur={key:id,it:items.get(id)};$('picks').innerHTML='';msg('smsg','');$('i-link').hidden=true;renderItem(true)}
+function openUnknown(code){cur={key:'x:'+code,it:{id:'x:'+code,name:'Бүртгэлгүй баркод',bar:code,code:'',unit:'',price:0,sys:0,cat:''},unk:true};$('i-link').hidden=false;$('lk-q').value='';$('lk-picks').innerHTML='';msg('smsg','Энэ баркод BAAZ-ийн жагсаалтад алга. Тоог нь тэмдэглэж болно, тайланд тусад нь гарна.','err');renderItem(true)}
 
 function renderItem(fresh){
   const {it,key}=cur;$('item').hidden=false;
@@ -792,6 +830,22 @@ $('copy').onclick=async()=>{
 
 /* ---------- admin: new session from BAAZ template ---------- */
 let parsed=null;
+$('bm-file').onchange=async e=>{const f=e.target.files[0];if(!f)return;const M=t=>msg('bm-msg',t[0],t[1]);
+  try{M(['Уншиж байна…',''])
+    const wb=XLSX.read(await f.arrayBuffer(),{type:'array'});const add={};let rowsN=0;
+    for(const sn of wb.SheetNames){const aoa=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:false,defval:''});
+      const isBar=c=>/баркод|bar.?code|зураасан/i.test(String(c));
+      const hi=aoa.findIndex(r=>r.some(isBar));if(hi<0)continue;const H=aoa[hi].map(c=>String(c).trim());
+      const bc=H.map((h,i)=>isBar(h)?i:-1).filter(i=>i>=0);
+      let ci=H.findIndex(h=>/^(барааны\s*)?код$|^code$|^item\s*code$/i.test(h));if(ci<0)ci=H.findIndex(h=>/код/i.test(h)&&!isBar(h));
+      if(ci<0)continue;let last='';
+      for(const r of aoa.slice(hi+1)){let code=String(r[ci]||'').trim();if(!code)code=last;else last=code;if(!code)continue;
+        const bars=bc.flatMap(i=>splitBars(r[i]));if(!bars.length)continue;rowsN++;add[code]=(add[code]?add[code]+',':'')+bars.join(',')}}
+    const codes=Object.keys(add);if(!codes.length)throw new Error('«Код» ба «Баркод» багана олдсонгүй. Барааны код, баркод бүхий жагсаалт мөн эсэхийг шалгана уу.');
+    const multi=codes.filter(c=>new Set(splitBars(add[c])).size>1).length;
+    const n=await saveBarMap(add);
+    M([`Боллоо: ${codes.length} бараа уншлаа, үүнээс ${multi} бараа 2+ баркодтой. Шинээр ${n} баркод нэмэгдлээ. Бүх тооллогод шууд уншигдана.`,'ok']);
+  }catch(err){M(['Алдаа: '+(err.message||err.code||err),'err'])}finally{e.target.value=''}};
 $('nfile').onchange=async e=>{
   parsed=null;$('ncreate').disabled=true;const f=e.target.files[0];if(!f)return;
   try{
@@ -898,6 +952,7 @@ function attInit(){
   db.doc('hotel/main').onSnapshot(s=>{hotel=s.exists?s.data():{checkout:'12:00–12:30',checkin:'15:00–15:30',rules:'Өрөөг 12:00–12:30-д чөлөөлнө\n15:00–15:30-аас өрөө хүлээлгэн өгнө\nӨрөөнд тамхи татахгүй\nОрой 23:00 цагаас хойш чимээгүй байна\n22:30 цагаас хойш барилгаас зөвхөн дотоод хаалгаар гарна\nӨрөөний эд зүйлсийг гэмтээсэн бол үнийг төлнө',rooms:[],vatIncl:true,gin:DEF_GIN,gout:DEF_GOUT,giss:DEF_GISS,notes:'Зочны бичиг баримтыг шалгаж бүртгэнэ\nӨрөөнд үлдсэн эд зүйлсийг ээлжийн дэвтэрт бичиж хадгална\nГэмтэл, дутагдлыг даруй мэдэгдэнэ',kit:[{name:'Өрөөний түлхүүр',qty:1},{name:'Нүүрний алчуур',qty:2},{name:'Биеийн алчуур',qty:2},{name:'Шампунь',qty:1},{name:'Саван',qty:1},{name:'Шүдний сойз, оо',qty:1},{name:'Шаахай',qty:2}]};if(isAdmin&&s.exists&&!/22:30.*дотоод хаалга/.test(hotel.rules||'')){const r=(hotel.rules||'').replace(/\s*$/,'')+'\n22:30 цагаас хойш барилгаас зөвхөн дотоод хаалгаар гарна';db.doc('hotel/main').update({rules:r}).then(()=>pubHotel()).catch(()=>{})}renderHotel()},()=>{});
   db.doc('attcfg/memos').onSnapshot(s=>{if(!s.exists&&isAdmin){db.doc('attcfg/memos').set({list:DEF_MEMOS,at:Date.now()}).catch(()=>{})}memos=s.exists&&Array.isArray(s.data().list)?s.data().list:DEF_MEMOS.map(x=>({...x}));renderMemos();renderEmpMemos(emps.get($('ad-emp').value)||{});if(myEmp&&emps.size)renderMe()},()=>{});
   db.doc('attcfg/shifts').onSnapshot(s=>{if(!s.exists&&isAdmin){db.doc('attcfg/shifts').set({list:v3Shifts(DEF_SHIFTS),v3:true,at:Date.now()}).catch(()=>{});}else if(isAdmin&&!s.data().v3&&Array.isArray(s.data().list)){db.doc('attcfg/shifts').set({list:v3Shifts(s.data().list),v3:true,at:Date.now()}).catch(()=>{})}shifts=s.exists&&Array.isArray(s.data().list)?s.data().list:DEF_SHIFTS.map(x=>({...x}));renderShifts();renderShiftSel();if(myEmp&&emps.size)renderMe();renderSwap();renderAdDay()},()=>{shifts=DEF_SHIFTS.map(x=>({...x}));renderShifts();renderShiftSel()});
+  db.doc('attcfg/barmap').onSnapshot(s=>{barMap=(s.exists&&s.data().m)||{};applyBarMap();const st=document.getElementById('bm-stat');if(st){const v=Object.values(barMap);st.textContent=v.length?`Хадгалсан: ${v.length} бараа, ${v.reduce((a,x)=>a+splitBars(x).length,0)} баркод.`:'Нэмэлт баркод одоогоор оруулаагүй.'}},()=>{});
   db.doc('attcfg/ovr').onSnapshot(s=>{ovr=(s.exists&&s.data().m)||{};renderOvr();if(myEmp&&emps.size)renderMe();renderAdDay()},()=>{});
   if(isAdmin){$('ad-date').value=dlabel(dkey());subAd();moveMisheel().catch(err=>console.warn('moveMisheel',err))}
 }
