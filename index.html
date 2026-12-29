@@ -582,7 +582,7 @@ function staffTabs(){
   if(isAdmin){for(const x of ['scan','res','adm','hot','inv'])$('t-'+x).hidden=false;$('sessbar').hidden=![...sessions.values()].some(v=>v.status!=='closed');return}
   $('t-hot').hidden=!/буудал|зочид/i.test((emps.get(devEmp)||{}).role||'');$('t-inv').hidden=!canInv(emps.get(devEmp));
   const open=[...sessions.values()].some(v=>v.status!=='closed');
-  $('t-scan').hidden=!open;$('t-res').hidden=!open;$('t-adm').hidden=true;$('sessbar').hidden=!open;
+  $('t-scan').hidden=!open;$('t-res').hidden=true;$('t-adm').hidden=true;$('sessbar').hidden=!open;
   const cur=tabs.find(x=>$('t-'+x).getAttribute('aria-selected')==='true');
   if(!cur||$('t-'+cur).hidden)show('att');
 }
