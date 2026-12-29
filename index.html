@@ -136,10 +136,11 @@ button.cam{background:var(--ink);color:var(--bg);border:0;border-radius:16px;fon
       <div><span>Нийт тоолсон</span><b id="i-tot"></b></div>
       <div><span>Зөрүү</span><b id="i-diff"></b></div>
     </div>
-    <label for="i-q">Миний тоолсон тоо</label>
-    <div class="qty"><button type="button" id="i-minus" aria-label="Хасах">−</button><input id="i-q" type="number" inputmode="decimal" step="any" min="0"><button type="button" id="i-plus" aria-label="Нэмэх">+</button></div>
+    <label for="i-q">Нэмэх тоо</label>
+    <div class="qty"><button type="button" id="i-minus" aria-label="Хасах">−</button><input id="i-q" type="number" inputmode="decimal" step="any"><button type="button" id="i-plus" aria-label="Нэмэх">+</button></div>
     <button type="button" id="i-photo" style="width:100%;margin-top:8px">📷 Зургаар тоолох (тарсан, давхарласан бараа)</button>
-    <div class="act"><button class="acc" id="i-save">Хадгалах</button><button id="i-add">Дээр нь нэмэх</button></div>
+    <div class="act"><button class="acc" id="i-add" style="flex:1">Дээр нь нэмэх</button></div>
+    <p class="note" id="i-mine" style="margin:6px 0 0"></p>
     <div class="who-list" id="i-who"></div>
     <div id="i-link" hidden style="margin-top:12px;border-top:1px solid var(--line,#ddd);padding-top:10px">
       <b>🔗 Энэ баркод аль бараа вэ?</b>
@@ -688,25 +689,26 @@ function renderItem(fresh){
   $('i-tot').textContent=tt.any?fmt(tt.t):'—';
   const d=tt.t-it.sys;$('i-diff').textContent=tt.any?(d>0?'+':'')+fmt(d):'—';$('i-diff').className=tt.any?(d<0?'neg':d>0?'pos':''):'';
   $('i-who').textContent=tt.who.length?'Тоолсон: '+tt.who.map(([u,q])=>nm(u)+' '+fmt(q)).join(', '):'Одоогоор хэн ч тоолоогүй.';
-  if(fresh){const m=mine[key];$('i-q').value=m&&m.q!=null?m.q:'';if(pcPend!=null){$('i-q').value=pcPend;pcPend=null;msg('smsg','Зургаар тоолсон тоог орууллаа. «Хадгалах» дарна уу.','ok')}$('item').classList.remove('flash');void $('item').offsetWidth;$('item').classList.add('flash');setTimeout(()=>{$('i-q').focus();$('i-q').select()},50)}
+  {const m=mine[key];$('i-mine').textContent=m&&m.q!=null?`Миний өмнө тоолсон: ${fmt(m.q)}. Шинээр тоолсныг нэмнэ. Алдсан бол хасах тоо (жишээ нь -3) оруулж засна.`:'Тоолсон тоогоо оруулаад «Дээр нь нэмэх» дарна.'}
+  if(fresh){$('i-q').value='';if(pcPend!=null){$('i-q').value=pcPend;pcPend=null;msg('smsg','Зургаар тоолсон тоог орууллаа. «Дээр нь нэмэх» дарна уу.','ok')}$('item').classList.remove('flash');void $('item').offsetWidth;$('item').classList.add('flash');setTimeout(()=>{$('i-q').focus();$('i-q').select()},50)}
 }
 $('i-plus').onclick=()=>{$('i-q').value=(+$('i-q').value||0)+1};
-$('i-minus').onclick=()=>{$('i-q').value=Math.max(0,(+$('i-q').value||0)-1)};
-$('i-q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save(false)}};
-$('i-save').onclick=()=>save(false);
+$('i-minus').onclick=()=>{$('i-q').value=(+$('i-q').value||0)-1};
+$('i-q').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();save(true)}};
 $('i-add').onclick=()=>save(true);
 
 function save(add){
   if(!cur)return;const s=sessions.get(sid);
   if(s?.status==='closed'){msg('smsg','Энэ тооллого хаагдсан.','err');return}
   const raw=$('i-q').value.trim().replace(',','.');
-  if(raw===''||isNaN(+raw)||+raw<0){msg('smsg','Тоогоо зөв оруулна уу.','err');return}
+  if(raw===''||isNaN(+raw)||(!add&&+raw<0)){msg('smsg','Тоогоо зөв оруулна уу.','err');return}
   let q=+raw;if(add)q+=(mine[cur.key]?.q||0);
+  if(q<0){msg('smsg','Нийт тоо хасах болохгүй. Таны өмнөх тоо: '+fmt(mine[cur.key]?.q||0),'err');return}
   q=Math.round(q*1000)/1000;
   const e={q,t:Date.now()};if(cur.unk)e.b=cur.it.bar;
   mine[cur.key]=e;queue(cur.key,e);
   renderRecent();
-  msg('smsg',`Хадгаллаа: ${cur.it.name} — ${fmt(q)}. Дахин оруулах бол дахин уншуулна уу.`,'ok');
+  msg('smsg',`Нэмлээ: ${cur.it.name} — таны нийт ${fmt(q)}.`,'ok');
   cur=null;$('item').hidden=true;
   $('q').value='';
 }
@@ -1522,7 +1524,7 @@ $('pc-sens').addEventListener('change',()=>{if(PC.img)pcAuto()});
 $('pc-m-l').onclick=()=>pcMode('l');$('pc-m-s').onclick=()=>pcMode('s');$('pc-m-n').onclick=()=>pcMode('n');
 $('pc-clr').onclick=()=>{PC.mk=[];PC.line=null;if(PC.img)pcDraw()};
 $('pc-x').onclick=()=>{$('pc').hidden=true};
-$('pc-ok').onclick=()=>{const n=PC.mk.reduce((a,m)=>a+m.w,0);$('pc').hidden=true;if(!$('item').hidden){$('i-q').value=n;$('i-q').focus();msg('smsg','Тоог орууллаа. «Хадгалах» дарна уу.','ok')}else{pcPend=n;msg('smsg',`Зургаар ${n} ширхэг тоолов. Одоо барааг баркод эсвэл нэрээр нь хайж олоход тоо автоматаар орно.`,'ok');$('q').focus()}};
+$('pc-ok').onclick=()=>{const n=PC.mk.reduce((a,m)=>a+m.w,0);$('pc').hidden=true;if(!$('item').hidden){$('i-q').value=n;$('i-q').focus();msg('smsg','Тоог орууллаа. «Дээр нь нэмэх» дарна уу.','ok')}else{pcPend=n;msg('smsg',`Зургаар ${n} ширхэг тоолов. Одоо барааг баркод эсвэл нэрээр нь хайж олоход тоо автоматаар орно.`,'ok');$('q').focus()}};
 $('pc-top').onclick=()=>$('i-photo').onclick();
 $('i-photo').onclick=()=>{$('pc').hidden=false;PC.img=null;PC.mk=[];$('pc-wrap').hidden=true;$('pc-take').hidden=false;pcMode('l',true);window.scrollTo(0,0);$('pc-file').click()};
 $('pc-re').onclick=()=>$('pc-file').click();
