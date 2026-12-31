@@ -35,6 +35,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 textarea{font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
 .sched td,.sched th{padding:4px}.sched input[type=time]{min-height:44px;padding:6px}.sched input[type=checkbox]{width:24px;height:24px;min-height:0}
 .chk{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);color:var(--ink);font-size:16px;font-weight:400;margin:0}.chk input{width:24px;height:24px;min-height:0;flex:none;margin-top:2px}
+input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%;box-sizing:border-box;display:block}.row>div{min-width:0}
+.suplist{list-style:none;margin:4px 0 0;padding:0;border:2px solid var(--line);border-radius:10px;max-height:300px;overflow:auto;background:var(--bg)}.suplist li{padding:12px;border-bottom:1px solid var(--line);font-size:16px;cursor:pointer}.suplist li:last-child{border-bottom:0}.suplist li:active{background:var(--line)}
 input,select{font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:48px;width:100%}
 label{font-weight:600;font-size:14px;color:var(--mut);display:block;margin:12px 0 4px}
 .cam{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;min-height:150px;border-radius:16px;background:var(--ink);color:var(--bg);font:800 26px Arial,Helvetica,sans-serif;cursor:pointer;border:0;position:relative}
@@ -399,7 +401,7 @@ button.cam{background:var(--ink);color:var(--bg);border:0;border-radius:16px;fon
   <h2 class="big" style="font-size:28px;margin:6px 0 4px">Худалдан авалтын падаан</h2>
   <div class="box">
     <p class="note" style="margin-top:0">Бараа хүлээн авахдаа нийлүүлэгчийн падааныг зураг авч илгээнэ. Олон хуудастай бол хуудас бүрийг нэмнэ.</p>
-    <label for="iv-sup">Нийлүүлэгч</label><input id="iv-sup" list="iv-sups" autocomplete="off" placeholder="Жишээ: Номин Трейд"><datalist id="iv-sups"></datalist>
+    <label for="iv-sup">Нийлүүлэгч</label><input id="iv-sup" autocomplete="off" placeholder="Хайх эсвэл жагсаалтаас сонгох"><ul class="suplist" id="iv-suplist" hidden></ul>
     <div class="row"><div><label for="iv-day">Падааны огноо</label><input type="date" id="iv-day"></div><div><label for="iv-amt">Нийт дүн, ₮ (заавал биш)</label><input id="iv-amt" inputmode="numeric" placeholder="0"></div></div>
     <label for="iv-note">Тэмдэглэл (заавал биш)</label><input id="iv-note" placeholder="Жишээ: 2 хайрцаг дутуу ирсэн">
     <label class="cam" style="min-height:90px;font-size:20px;margin-top:12px">📷 Падааны зураг авах<small>Хуудас бүрийг тус тусад нь, бүтнээр нь авна</small><input type="file" id="iv-file" accept="image/*" capture="environment" aria-label="Падааны зураг"></label>
@@ -1535,6 +1537,13 @@ const ivMon=()=>($('iv-mon').value||new Date().toISOString().slice(0,7)).replace
 function ivPrev(){$('iv-prev').innerHTML=ivPics.map((p,i)=>`<div style="position:relative;flex:none"><img src="${p}" alt="Хуудас ${i+1}" style="width:84px;height:110px;object-fit:cover;border-radius:8px;border:1px solid var(--line)"><button type="button" data-ivx="${i}" aria-label="Хасах" style="position:absolute;top:2px;right:2px;min-height:28px;padding:0 8px;font-size:14px">✕</button></div>`).join('');$('iv-send').textContent=ivPics.length?`Илгээх (${ivPics.length} хуудас)`:'Илгээх'}
 $('iv-prev').addEventListener('click',e=>{const b=e.target.closest('[data-ivx]');if(!b)return;ivPics.splice(+b.dataset.ivx,1);ivPrev()});
 $('iv-file').addEventListener('change',async()=>{const f=$('iv-file').files[0];$('iv-file').value='';if(!f)return;try{ivPics.push(await imgData(f,1600,0.75));ivPrev();msg('iv-msg',`${ivPics.length} хуудас бэлэн. Дараагийн хуудас байвал дахин зураг авна, эсвэл «Илгээх» дарна.`,'ok')}catch(e){msg('iv-msg','Зураг уншиж чадсангүй.','err')}});
+let supList=[],supSub=false;function subSups(){if(supSub||!db||!auth||!auth.currentUser)return;supSub=true;db.doc('attcfg/sups').onSnapshot(s=>{supList=(s.exists&&s.data().list)||[];if(document.activeElement===$('iv-sup'))supRender()},()=>{supSub=false})}
+function supRender(){subSups();const q=$('iv-sup').value.trim().toLowerCase();const L=supList.map(x=>x.n).filter(n=>!q||n.toLowerCase().includes(q)).slice(0,60);
+  $('iv-suplist').innerHTML=L.map(n=>`<li data-sup="${esc(n)}">${esc(n)}</li>`).join('')||(q?`<li data-sup="${esc($('iv-sup').value.trim())}">«${esc($('iv-sup').value.trim())}» (жагсаалтад алга, шинээр бичих)</li>`:'');$('iv-suplist').hidden=!$('iv-suplist').innerHTML}
+$('iv-sup').addEventListener('focus',supRender);$('iv-sup').addEventListener('input',supRender);
+$('iv-sup').addEventListener('blur',()=>setTimeout(()=>{$('iv-suplist').hidden=true},250));
+$('iv-suplist').addEventListener('mousedown',e=>e.preventDefault());
+$('iv-suplist').addEventListener('click',e=>{const li=e.target.closest('li[data-sup]');if(!li)return;$('iv-sup').value=li.dataset.sup;$('iv-suplist').hidden=true;$('iv-sup').blur()});
 $('iv-send').onclick=async()=>{if(ivBusy)return;const sup=$('iv-sup').value.trim(),dv=$('iv-day').value;if(!sup){msg('iv-msg','Нийлүүлэгчийн нэрийг бичнэ үү.','err');return}if(!dv){msg('iv-msg','Огноог сонгоно уу.','err');return}if(!ivPics.length){msg('iv-msg','Падааны зураг авна уу.','err');return}
   ivBusy=true;$('iv-send').disabled=true;const t=Date.now(),day=dv.replace(/-/g,''),e=emps.get(myEmp)||{},gid=t+'_'+segSafe(myEmp||'admin'),N=ivPics.length;
   try{for(let k=0;k<N;k++){msg('iv-msg',`Илгээж байна… ${k+1}/${N}`,'ok');await db.doc(`rev/${dkey()}_inv_${gid}_${k}`).set({kind:'inv',gid,day,mon:day.slice(0,6),emp:myEmp||'admin',name:e.name||(isAdmin?'Удирдагч':''),uid:me,sup,amt:+String($('iv-amt').value).replace(/[^\d.]/g,'')||0,note:$('iv-note').value.trim(),n:k,N,t,photo:ivPics[k],done:false})}
@@ -1546,7 +1555,7 @@ function ivGroups(){const g=new Map();for(const r of ivRows){if(!g.has(r.gid))g.
 const ivName=(r,k)=>`${r.day.slice(0,4)}-${r.day.slice(4,6)}-${r.day.slice(6)}_${String(r.sup).replace(/[\\/:*?"<>|]/g,'').trim()||'Нийлүүлэгч'}_${String(k+1).padStart(2,'0')}.jpg`;
 async function ivDl(rows){for(let k=0;k<rows.length;k++){const b=await (await fetch(rows[k].photo)).blob();dlBlob(ivName(rows[k],k),b);await new Promise(r=>setTimeout(r,350))}}
 function ivRender(){const G=ivGroups();$('iv-lh').textContent=isAdmin?'Ирсэн падаанууд':'Миний илгээсэн падаан';$('iv-dlall').hidden=!isAdmin||!G.length;
-  const sups=[...new Set(ivRows.map(r=>r.sup))].sort();$('iv-sups').innerHTML=sups.map(x=>`<option value="${esc(x)}">`).join('');
+  
   const tot=G.reduce((a,g)=>a+(+g[0].amt||0),0),nd=G.filter(g=>g[0].done).length;
   $('iv-sum').textContent=G.length?`${G.length} падаан${tot?' · нийт '+fmt(tot)+'₮':''}${isAdmin?` · бүртгэсэн ${nd}, хүлээгдэж буй ${G.length-nd}`:''}`:'';
   $('iv-list').innerHTML=G.map(g=>{const r=g[0];return `<div class="box" style="margin:8px 0;${r.done?'opacity:.7':''}"><div class="row" style="align-items:center"><div style="flex:1"><b>${esc(r.sup)}</b>${r.amt?' · '+fmt(r.amt)+'₮':''}<br><span class="note">${r.day.slice(4,6)}/${r.day.slice(6)} · ${g.length} хуудас · ${esc(r.name||'')}${r.done?' · ✓ бүртгэсэн':''}</span>${r.note?`<br><span class="note">${esc(r.note)}</span>`:''}</div></div><div class="row" style="flex-wrap:wrap;margin-top:6px">${g.map((x,k)=>`<a href="#" data-ivview="${esc(x.id)}" style="flex:none"><img src="${x.photo}" alt="Хуудас ${k+1}" style="width:72px;height:96px;object-fit:cover;border-radius:6px;border:1px solid var(--line)"></a>`).join('')}</div>${isAdmin?`<div class="row" style="margin-top:6px"><button type="button" data-ivdl="${esc(r.gid)}">Татах</button><button type="button" data-ivdone="${esc(r.gid)}">${r.done?'Бүртгээгүй болгох':'✓ Бүртгэсэн'}</button></div>`:''}</div>`}).join('')||'<p class="note">Энэ сард падаан алга.</p>'}
@@ -1555,7 +1564,7 @@ $('iv-list').addEventListener('click',async e=>{const v=e.target.closest('[data-
   const o=e.target.closest('[data-ivdone]');if(o){const rows=ivRows.filter(x=>x.gid===o.dataset.ivdone);const v2=!rows[0].done;try{await Promise.all(rows.map(x=>db.doc('rev/'+x.id).update({done:v2})))}catch(err){msg('iv-msg','Алдаа ('+(err.code||err)+')','err')}}});
 $('iv-dlall').onclick=async()=>{for(const g of ivGroups())await ivDl(g)};
 $('iv-mon').addEventListener('change',ivLoad);
-$('t-inv').addEventListener('click',()=>{if(!$('iv-day').value)$('iv-day').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);if(!$('iv-mon').value)$('iv-mon').value=$('iv-day').value.slice(0,7);ivLoad()});
+$('t-inv').addEventListener('click',()=>{subSups();if(!$('iv-day').value)$('iv-day').value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);if(!$('iv-mon').value)$('iv-mon').value=$('iv-day').value.slice(0,7);ivLoad()});
 }
 </script>
 </body>
