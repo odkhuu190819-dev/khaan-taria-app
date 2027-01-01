@@ -201,7 +201,7 @@ button.cam{background:var(--ink);color:var(--bg);border:0;border-radius:16px;fon
     <div id="a-me" hidden>
       <h2 class="big" id="a-name" style="font-size:30px"></h2>
       <p class="note" id="a-today"></p>
-      <div class="act" style="margin:12px 0">
+      <div class="act" id="a-act" style="margin:12px 0">
         <button class="acc" id="a-in">Ирлээ</button>
         <button class="pri" id="a-out">Явлаа</button>
       </div>
@@ -1008,8 +1008,9 @@ function tryHash(){
   msg('a-msg',`QR код зөв: ${pt.name}. Одоо өөрийнхөө зургийг авна уу.`,'ok');
 }
 function pmLeft(e,i){if(!i)return 0;const pm=CL(e.pm),d=i.done||{};return pm.filter((_,j)=>!d['p'+j]).length}
+function mgrMe(){const M=isMgrE(emps.get(myEmp));['a-today','a-act','a-hint','a-memo','a-lists'].forEach(id=>{const x=$(id);if(x)x.hidden=M});if(M){$('a-swapbtn').hidden=true;$('a-swap').hidden=true}if(M)$('a-flow').hidden=true;return M}
 function renderMe(){
-  const e=emps.get(myEmp);if(!e)return;
+  const e=emps.get(myEmp);if(!e)return;if(mgrMe())return;
   $('a-name').textContent=e.name;
   const i=attToday.get('in'),o=attToday.get('out');
   const sc=schedFor(e,Date.now());
@@ -1172,7 +1173,7 @@ function roomState(r){const g=hsales.find(x=>x.st==='in'&&x.room===r.id);if(g)re
   if((hstat[r.id]||{}).st==='dirty')return['dirty','#d6d2cb','Цэвэрлэх'];
   const t=dkey(),tm=dkey(new Date(Date.now()+864e5));const b=hbooks.find(x=>x.st==='bk'&&x.room===r.id&&(x.day===t||x.day===tm));if(b)return['bk','#f2df9a',`Захиалгатай ${b.day===t?'өнөөдөр':'маргааш'} · ${esc(b.guest||'')}`];
   return['free','#bfd9b8','Сул, бэлэн']}
-function renderBoard(){if(!hotel)return;const can=isAdmin||(attToday.get('in')&&!attToday.get('out'));
+function renderBoard(){if(!hotel)return;const can=isAdmin||isMgrE(emps.get(devEmp))||(attToday.get('in')&&!attToday.get('out'));
   $('hb-board').innerHTML=(hotel.rooms||[]).map(r=>{const[st,c,t]=roomState(r);return `<div data-room="${esc(r.id)}" data-st="${st}" style="background:${c};color:#3f362c;border-radius:12px;padding:10px;cursor:${st==='free'?'pointer':'default'}"><b style="font-size:20px">№${esc(r.no)}</b><br><small>${t}</small>${st==='dirty'&&can?`<br><button type="button" data-clean="${esc(r.id)}" style="min-height:34px;padding:2px 8px;font-size:13px;margin-top:6px">Бэлэн болголоо</button>`:''}</div>`}).join('')||'<p class="note">Өрөө бүртгээгүй.</p>';
   const cur=$('hk-room').value;$('hk-room').innerHTML='<option value="">— өрөө —</option>'+(hotel.rooms||[]).map(r=>`<option value="${esc(r.id)}">№${esc(r.no)} · ${fmt(+r.price||0)}₮</option>`).join('');if(cur)$('hk-room').value=cur;
   const bk=hbooks.filter(x=>x.st==='bk').sort((a,b)=>a.day.localeCompare(b.day));
@@ -1205,7 +1206,7 @@ function renderSell(){
   const show=isAdmin||isHotelStaff();$('h-sell').hidden=!show;if(!show)return;
   if(!unsubHb){unsubHb=db.collection('hbook').where('st','==','bk').onSnapshot(s=>{hbooks=s.docs.map(x=>({id:x.id,...x.data()}));renderBoard()},()=>{});db.collection('hstat').onSnapshot(s=>{hstat=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));renderBoard()},()=>{});setInterval(renderBoard,60000)}
   if(!unsubHs){const d=new Date();d.setDate(d.getDate()-60);unsubHs=db.collection('hsales').where('day','>=',dkey(d)).onSnapshot(s=>{hsales=s.docs.map(x=>({id:x.id,...x.data()}));renderSell()},e=>msg('hs-msg','Борлуулалт уншиж чадсангүй ('+e.code+')','err'))}
-  const i=attToday.get('in'),o=attToday.get('out');const can=isAdmin||(i&&!o);
+  const i=attToday.get('in'),o=attToday.get('out');const can=isAdmin||isMgrE(emps.get(devEmp))||(i&&!o);
   $('hs-form').hidden=!can;$('hs-gate').textContent=can?'':'Борлуулалт бүртгэхийн тулд эхлээд «Ирц» цэсээр QR уншуулж ирснээ бүртгүүлнэ үү.';
   const busy=new Set(hsales.filter(x=>x.st==='in').map(x=>x.room));
   const cur=$('hs-room').value;$('hs-room').innerHTML='<option value="">— өрөө сонгоно уу —</option>'+(hotel.rooms||[]).map(r=>`<option value="${esc(r.id)}" ${busy.has(r.id)?'disabled':''}>№${esc(r.no)} · ${+r.beds||0} ор · ${fmt(+r.price||0)}₮${busy.has(r.id)?' (зочинтой)':''}</option>`).join('');if(cur)$('hs-room').value=cur;
@@ -1296,6 +1297,7 @@ function subSwaps(){
 const dk2d=k=>new Date(+k.slice(0,4),+k.slice(4,6)-1,+k.slice(6));
 const dshort=k=>{const d=dk2d(k);return `${d.getMonth()+1}/${d.getDate()} ${DAYS[d.getDay()]}`};
 function renderSwap(){
+  if(isMgrE(emps.get(myEmp))){$('a-swapbtn').hidden=true;$('a-swap').hidden=true;return}
   if(!$('a-swap'))return;const me=myEmp,e=emps.get(me);
   const inc=e?swaps.filter(w=>w.to===me&&w.st==='req'&&w.day>=dkey()):[];
   const onShift=!!attToday.get('in')&&!attToday.get('out');
