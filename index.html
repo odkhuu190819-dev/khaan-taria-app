@@ -280,7 +280,7 @@ button.cam{background:var(--ink);color:var(--bg);border:0;border-radius:16px;fon
       <select id="ad-emp" aria-label="Ажилтан засах"></select>
       <label for="ad-name">Нэр</label><input id="ad-name">
       <label for="ad-pin">PIN код (ажилтан нэвтрэхэд)</label><div class="row"><input id="ad-pin" inputmode="numeric" maxlength="12" placeholder="Жишээ: 482915"><button type="button" id="ad-pingen" style="flex:none">Санамсаргүй</button></div>
-      <label for="ad-role">Албан тушаал / салбар</label><input id="ad-role" placeholder="Жишээ: Кассчин, Супермаркет">
+      <label for="ad-role">Албан тушаал / салбар</label><input id="ad-role" list="ad-roles" autocomplete="off" placeholder="Жагсаалтаас сонгох эсвэл бичих"><datalist id="ad-roles"><option value="Менежер"><option value="Кассчин, Супермаркет"><option value="Үйлчлэгч, Супермаркет"><option value="Ресторан"><option value="Зочид буудал хариуцсан ажилтан"><option value="Ресторан, Зочид буудал"></datalist>
       <label for="ad-shift">Ээлжийн загвар</label>
       <select id="ad-shift"></select>
       <div id="ad-custom">
