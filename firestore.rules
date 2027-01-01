@@ -16,6 +16,8 @@ service cloud.firestore {
     }
     function devEmp() { return get(devPath()).data.emp; }
     function member() { return isAdmin() || isDev(); }
+    // Менежер: бүх ажилтны ирц, бүх падааныг ХАРАХ эрхтэй (засах эрхгүй)
+    function isMgr() { return isDev() && get(/databases/$(database)/documents/emps/$(devEmp())).data.get('role', '').matches('.*[Мм]енежер.*'); }
 
     match /adminmeta/{x} { allow read: if isAdmin(); allow write: if false; }
     match /pins/{emp} { allow read, write: if isAdmin(); }
@@ -72,7 +74,7 @@ service cloud.firestore {
 
     // Кассчны өдрийн орлогын хуудасны зураг
     match /rev/{id} {
-      allow read: if isAdmin() || (isDev() && resource.data.emp == devEmp());
+      allow read: if isAdmin() || (isDev() && resource.data.emp == devEmp()) || (isMgr() && resource.data.kind == 'inv');
       allow create: if isAdmin() || (isDev() && request.resource.data.emp == devEmp()
         && request.resource.data.uid == request.auth.uid
         && id.matches('^[0-9]{8}_.*'));
@@ -108,7 +110,7 @@ service cloud.firestore {
 
     // Ирц: ажилтан зөвхөн өөрийнхөө ирцийг бүртгэнэ, цагийг нь засаж чадахгүй
     match /att/{id} {
-      allow read: if isAdmin() || (isDev() && resource.data.emp == devEmp());
+      allow read: if isAdmin() || (isDev() && resource.data.emp == devEmp()) || isMgr();
       allow create: if isAdmin() || (isDev() && request.resource.data.emp == devEmp()
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.t is number
