@@ -1016,7 +1016,7 @@ function renderMe(){
   const sc=schedFor(e,Date.now());
   $('a-today').textContent=`Өнөөдөр ${dlabel(dkey())} (${DAYS[new Date().getDay()]}) · Ирсэн: ${i?hm(i.t)+(i.duty?' ('+i.duty+')':''):'—'} · Явсан: ${o?hm(o.t):'—'}`+(sc.off?' · Амралтын өдөр':sc.s?` · Ажлын цаг ${sc.s}–${sc.e||'?'}`:'')+(sc.sw?' · '+sc.sw:'');
   $('a-in').disabled=!!i;$('a-out').disabled=!i||!!o||pmLeft(e,i)>0;
-  $('a-hint').textContent=!i?'Ирэхдээ: «Ирлээ» дарах эсвэл үүдний QR кодыг утасны камераар уншуулна → QR код → өөрийн зураг. Ингэснээр ирц баталгаажна.':!o?'Явахдаа: доорх чеклистийг бүрэн тэмдэглэнэ → «Явлаа» дарах эсвэл үүдний QR кодыг утасны камераар уншуулна → QR код → өөрийн зураг. Ингэснээр явсан цаг баталгаажна.':'Өнөөдрийн ирэх, явах бүртгэл бүрэн.';
+  $('a-hint').textContent=!i?'Ирэхдээ: «Ирлээ» дарна → үүдний QR кодын зураг авна → өөрийн зураг. Ингэснээр ирц баталгаажна.':!o?'Явахдаа: доорх чеклистийг бүрэн тэмдэглэнэ → «Явлаа» дарна → үүдний QR кодын зураг авна → өөрийн зураг. Ингэснээр явсан цаг баталгаажна.':'Өнөөдрийн ирэх, явах бүртгэл бүрэн.';
   let h='';
   const pm=CL(e.pm);
   if(i&&!o&&pm.length)h+=checklist('in','Явахаасаа өмнө эдгээрийг сайн шалгаарай',pm,i,'p',true)+(pmLeft(e,i)?`<p class="note" style="font-size:18px">Бүгдийг нь тэмдэглэсний дараа «Явлаа» товч идэвхжинэ.</p>`:'');
@@ -1045,14 +1045,14 @@ function startFlow(type){
   if(type==='out'&&pmLeft(emps.get(myEmp)||{},attToday.get('in'))){msg('a-msg','Эхлээд явахаас өмнөх чеклистээ бүрэн тэмдэглэнэ үү.','err');return}
   if(!points().length){msg('a-msg','Удирдагч QR код үүсгээгүй байна.','err');return}
   flow={type,step:'qr'};$('a-flow').hidden=false;$('a-prev').hidden=true;msg('a-msg','');setFlowUI();$('a-flow').scrollIntoView({behavior:'smooth',block:'start'});
-  liveScan().then(c=>{if(c)qrGot(c)});
+  try{$('a-file').click()}catch{}
 }
 function needRev(e){return e.rev===true||(e.rev!==false&&/касс/i.test(e.role||''))}
 function afterQr(){return flow.type==='out'&&needRev(emps.get(myEmp)||{})?'rev':'self'}
 function setFlowUI(){
   const f=$('a-file');const du=dutiesOf(emps.get(myEmp));const showD=flow.type==='in'&&du.length>0;$('a-dutybox').hidden=!showD;
-  if(showD)$('a-duty').innerHTML=du.map(d=>`<button type="button" data-duty="${esc(d)}" class="${flow.duty===d?'acc':''}" style="flex:1 1 45%">${esc(d)}</button>`).join('');$('a-live').hidden=flow.step!=='qr';
-  if(flow.step==='qr'){$('a-step').textContent=(flow.type==='in'?'Ирэх: 1/2':(needRev(emps.get(myEmp)||{})?'Явах: 1/3':'Явах: 1/2'))+' QR код уншуулах';$('a-camtxt').textContent='Камер нээгдэхгүй бол энд дарж QR-ийн зураг авна';$('a-camsub').textContent='';$('a-camlbl').style.cssText='min-height:56px;font-size:16px;background:transparent;color:inherit;border:2px dashed currentColor';f.setAttribute('capture','environment')}
+  if(showD)$('a-duty').innerHTML=du.map(d=>`<button type="button" data-duty="${esc(d)}" class="${flow.duty===d?'acc':''}" style="flex:1 1 45%">${esc(d)}</button>`).join('');$('a-live').hidden=true;
+  if(flow.step==='qr'){$('a-step').textContent=(flow.type==='in'?'Ирэх: 1/2':(needRev(emps.get(myEmp)||{})?'Явах: 1/3':'Явах: 1/2'))+' QR код уншуулах';$('a-camtxt').textContent='📷 QR кодын зураг авах';$('a-camsub').textContent='Үүдний QR кодыг бүтнээр нь, тод гэрэлд авна';$('a-camlbl').style.cssText='min-height:110px';f.setAttribute('capture','environment')}
   $('a-revbox').hidden=flow.step!=='rev';
   if(flow.step==='rev'){const n=(flow.rev||[]).length;$('a-step').textContent='Явах: 2/3 Өдрийн орлогын хуудас';$('a-camlbl').style.cssText='min-height:90px';$('a-camtxt').textContent=n?'Дахин хуудас нэмэх':'Орлогын хуудасны зураг авах';$('a-camsub').textContent='Хуудсыг бүтнээр нь, тод гэрэлтэй газар дарна. ПОС-ын баримтыг ч нэмж болно';f.setAttribute('capture','environment');$('a-revthumbs').innerHTML=(flow.rev||[]).map(x=>`<img src="${x}" alt="" style="width:72px;height:96px;object-fit:cover;border-radius:8px;flex:none">`).join('');$('a-revdone').hidden=!n}
   else if(flow.step!=='qr'){$('a-step').textContent=(flow.type==='in'?'Ирэх':(needRev(emps.get(myEmp)||{})?'Явах: 3/3':'Явах'))+(flow.type==='in'||!needRev(emps.get(myEmp)||{})?': 2/2':'')+' Өөрийн зураг';$('a-camlbl').style.cssText='min-height:90px';$('a-camtxt').textContent='Өөрийнхөө зургийг авах';$('a-camsub').textContent='Урд камераар нүүрээ тод харагдуулна';f.setAttribute('capture','user')}
