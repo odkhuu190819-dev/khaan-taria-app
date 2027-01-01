@@ -1038,6 +1038,7 @@ $('a-lists').onchange=async e=>{
   try{await db.doc('att/'+rec.id).update(FP('done',String(c.dataset.j)),c.checked,'dt',Date.now())}catch(err){c.checked=!c.checked;msg('a-msg','Хадгалж чадсангүй ('+err.code+')','err')}
   c.disabled=false;
 };
+let clockOffV=null;async function clockOff(){if(clockOffV!=null)return clockOffV;try{const t0=Date.now();const r=await fetch(location.pathname+'?t='+t0,{method:'HEAD',cache:'no-store'});const t1=Date.now();const h=r.headers.get('date');if(h){const sv=Date.parse(h)+500;const o=sv-(t0+t1)/2;clockOffV=Math.abs(o)>60000?o:0;return clockOffV}}catch{}return 0}
 function startFlow(type){
   {const e0=emps.get(myEmp)||{};const sc=schedFor(e0,Date.now());const nowM=new Date().getHours()*60+new Date().getMinutes();const toM=x=>{const[a,b]=String(x||'').split(':').map(Number);return a*60+(b||0)};
    if(type==='in'&&sc.s&&!sc.off&&toM(sc.s)-nowM>120&&!confirm(`Таны ажил ${sc.s}-д эхэлнэ. Одоо ирсэн гэж бүртгэх үү?\n(Буруу дарвал өнөөдрийн ирц тань бүртгэгдэхгүй болно.)`))return;
@@ -1091,7 +1092,8 @@ $('a-file').onchange=async e=>{
   try{
     const du=dutiesOf(emps.get(myEmp));if(flow.type==='in'&&du.length&&!flow.duty){msg('a-msg','Эхлээд өнөөдөр хариуцах үүргээ сонгоно уу.','err');return}
     const photo=await selfieData(f);$('a-prev').src=photo;$('a-prev').hidden=false;
-    const e2=emps.get(myEmp)||{};const now=Date.now();const day=dkey();
+    const off=await clockOff();if(Math.abs(off)>5*60000)msg('a-msg','Утасны цаг '+Math.round(Math.abs(off)/60000)+' минутаар '+(off>0?'хоцорсон':'түрүүлсэн')+' байна. Апп зөв цагаар бүртгэнэ, гэхдээ утасныхаа цагийг «автомат» болгоно уу.','err');
+    const e2=emps.get(myEmp)||{};const now=Date.now()+off;const day=dkey(new Date(now));
     const id=`${day}_${segSafe(myEmp)}_${flow.type}`;
     msg('a-msg','Хадгалж байна…');
     const revN=flow.type==='out'?(flow.rev||[]).length:0;
